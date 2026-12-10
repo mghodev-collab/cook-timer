@@ -271,3 +271,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .to-top[hidden] { display: none; }
 .to-top:active { background: var(--green-dark); transform: scale(.94); }
 .to-top:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }
+/* 바로가기 링크 (음식·가이드·About 공통) */
+.guide .quick-links ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.guide .quick-links li { margin: 0; padding: 0; }
+.guide .quick-links ul a { display: block; padding: 8px 12px; border: 1px solid #d9e6da; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.3; white-space: nowrap; }
+.guide .quick-links ul a:hover, .guide .quick-links ul a:focus-visible { border-color: #3f9b4a; outline: 2px solid #3f9b4a; outline-offset: 2px; }
+.guide .quick-links .home-link { display: block; margin-top: 18px; font-weight: 700; }
