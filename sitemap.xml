@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://yoritimer.com/</loc><lastmod>2026-11-22</lastmod></url>
+  <url><loc>https://yoritimer.com/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://yoritimer.com/egg/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://yoritimer.com/ramen/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://yoritimer.com/pasta/</loc><lastmod>2026-11-20</lastmod></url>
@@ -9,4 +9,8 @@
   <url><loc>https://yoritimer.com/veggie/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://yoritimer.com/tea/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://yoritimer.com/custom/</loc><lastmod>2026-11-22</lastmod></url>
+  <url><loc>https://yoritimer.com/guide/cooking-methods/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yoritimer.com/guide/cooking-time-factors/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yoritimer.com/guide/timer-tips/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yoritimer.com/about/</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>
