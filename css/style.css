@@ -352,7 +352,35 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .choice { padding: 8px 12px; }
 }
 
-/* 바로가기도 부드러운 스타일로 */
-.guide .quick-links li a { border: 1px solid #c9d3ca; box-shadow: 0 2px 6px rgba(31,60,36,.10); }
+/* 바로가기: 목록형 (박스 없이 줄로 구분) */
+.guide .quick-links ul { gap: 0 20px; margin: 8px 0 20px; }
+.guide .quick-links li { width: calc(50% - 10px); }
+.guide .quick-links li a {
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid #e2e6e1;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  white-space: normal;
+  font-size: .95rem;
+}
+.guide .quick-links li a::after {
+  content: "›";
+  margin-left: auto;
+  padding-left: 8px;
+  color: #8a948b;
+  font-size: 1.3em;
+  line-height: 1;
+}
+.guide .quick-links li a:hover { background: #f3f8f3; border-color: #e2e6e1; }
+.guide .quick-links li a:active { transform: none; background: #eaf5eb; }
 .guide .quick-links .home-link { box-shadow: 0 3px 8px rgba(47,122,57,.30); }
-.guide .quick-links a:active { transform: scale(.97); box-shadow: none; }
+.guide .quick-links .home-link:active { transform: scale(.97); }
+@media (min-width: 600px) {
+  .guide .quick-links li { width: calc(50% - 10px); }
+  .guide .quick-links li a { padding: 10px 2px; font-size: .95rem; }
+}
