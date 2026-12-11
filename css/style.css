@@ -329,3 +329,21 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .guide .quick-links li { width: calc(25% - 8px); }
   .guide .quick-links li a { padding: 10px 4px; font-size: 0.93em; white-space: nowrap; }
 }
+
+/* 음식 탭 버튼 모양 */
+.tabs { gap: 8px 6px; }
+.tab { border: 1.5px solid #a8a8a8; box-shadow: 0 3px 0 #c4c4c4; color: #1f1f1f; }
+.tab.active { box-shadow: 0 3px 0 #1b5e20; }
+.tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #999; }
+
+/* 폰: 간격 줄이고 시작 버튼을 아래에 고정 */
+@media (max-width: 520px) {
+  .tab { padding: 5px 2px; }
+  .tab-emoji { font-size: 1.15rem; }
+  .panel { padding-top: 12px; gap: 9px; }
+  .start-btn {
+    position: sticky;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+}
