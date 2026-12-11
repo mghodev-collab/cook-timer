@@ -384,3 +384,11 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .guide .quick-links li { width: calc(50% - 10px); }
   .guide .quick-links li a { padding: 10px 2px; font-size: .95rem; }
 }
+
+/* 바로가기 보정: 홀수일 때 마지막 줄 전체 폭, 홈 버튼 꽉 채우기 */
+.guide .quick-links li:last-child:nth-child(odd) { width: 100%; }
+.guide .quick-links .home-link {
+  width: 100%;
+  max-width: none;
+  border-radius: 14px;
+}
