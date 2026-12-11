@@ -337,7 +337,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .tab:active { transform: scale(.97); }
 
 /* 제목 영역: 아래를 둥글게 + 옅은 그림자 */
-.hero { position: relative; border-radius: 0 0 22px 22px; box-shadow: 0 4px 12px rgba(47,122,57,.22); }
+.hero { position: relative; border-radius: 0 0 14px 14px; box-shadow: 0 4px 12px rgba(47,122,57,.22); }
 /* 폰: 윗부분을 줄여 아래 내용이 보이게 */
 @media (max-width: 520px) {
   .hero { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 10px; }
