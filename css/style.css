@@ -336,14 +336,16 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .tab.active { box-shadow: 0 3px 0 #1b5e20; }
 .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #999; }
 
-/* 폰: 간격 줄이고 시작 버튼을 아래에 고정 */
+/* 폰: 윗부분을 줄여 아래 내용이 보이게 */
 @media (max-width: 520px) {
+  .hero { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 10px; }
+  .hero h1 { font-size: 1.3rem; }
+  .hero p { margin-top: 2px; font-size: .82rem; }
+  .home-btn { margin-bottom: 2px; padding: 4px 14px; }
   .tab { padding: 5px 2px; }
   .tab-emoji { font-size: 1.15rem; }
-  .panel { padding-top: 12px; gap: 9px; }
-  .start-btn {
-    position: sticky;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 20;
-  }
+  .panel { padding-top: 10px; gap: 8px; }
+  .panel-title { font-size: 1.05rem; }
+  .choice-list { gap: 6px; }
+  .choice { padding: 8px 12px; }
 }
