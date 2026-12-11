@@ -299,7 +299,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 3px 0 #c4c4c4;
-  color: #1f1f1f;
+  color: #1f1f1f !important;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -316,7 +316,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   border-radius: 999px;
   background: #2e7d32;
   box-shadow: 0 3px 0 #1b5e20;
-  color: #fff;
+  color: #fff !important;
   font-weight: 700;
   text-decoration: none;
 }
@@ -327,4 +327,5 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (min-width: 600px) {
   .guide .quick-links li { width: calc(25% - 8px); }
+  .guide .quick-links li a { padding: 10px 4px; font-size: 0.93em; white-space: nowrap; }
 }
