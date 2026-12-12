@@ -407,3 +407,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   }
   .panel { padding-top: 16px; }
 }
+/* 색 정리: 진한 초록 + 호박색 포인트 */
+:root { --green: #2e7d32; --green-dark: #1b5e20; --amber: #a35700; }
+.hero { background: linear-gradient(135deg, #2e7d32, #276b2b); }
+.start-btn { box-shadow: 0 4px 12px rgba(46,125,50,.28); }
+.choice-time, .summary strong { color: var(--amber); }
