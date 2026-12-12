@@ -71,7 +71,7 @@
       b.type = "button";
       b.setAttribute("role", "tab");
       b.dataset.id = f.id;
-      b.innerHTML = '<span class="tab-emoji" aria-hidden="true">' + f.emoji + "</span><span>" + f.name + "</span>";
+      b.innerHTML = '<span class="tab-emoji c-' + f.id + '" aria-hidden="true">' + f.emoji + "</span><span>" + f.name + "</span>";
       b.addEventListener("click", function () {
         if (window.SITE_ROOT) {
           location.href = window.SITE_ROOT + f.id + "/";
