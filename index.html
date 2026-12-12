@@ -50,6 +50,13 @@
     .food-card strong { display: block; font-size: 16px; margin-bottom: 4px; color: var(--ink); }
     .food-card span.desc { display: block; font-size: 13px; line-height: 1.45; color: #5b6b5d; }
     .timer-lead { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #5b6b5d; }
+    .guide h2 { border-bottom: 0; padding-bottom: 0; }
+    @media (max-width: 639px) {
+      .food-card { padding: 12px; }
+      .food-card .icon { width: 44px; height: 44px; font-size: 24px; margin-bottom: 8px; }
+      .food-card strong { font-size: 15px; margin-bottom: 2px; }
+      .food-card span.desc { font-size: 12.5px; }
+    }
   </style>
 
   <script src="js/ads.js" defer></script>
@@ -69,7 +76,7 @@
     <ul class="food-grid">
       <li><a class="food-card" href="./egg/"><span class="icon c-egg">🥚</span><strong>계란 삶기</strong><span class="desc">반숙·완숙, 냉장 계란 시간 보정</span></a></li>
       <li><a class="food-card" href="./ramen/"><span class="icon c-ramen">🍜</span><strong>라면</strong><span class="desc">꼬들면부터 푹 익힌 면까지</span></a></li>
-      <li><a class="food-card" href="./pasta/"><span class="icon c-pasta">🍝</span><strong>파스타</strong><span class="desc">알덴테, 스파게티니, 숏파스타</span></a></li>
+      <li><a class="food-card" href="./pasta/"><span class="icon c-pasta">🍝</span><strong>파스타</strong><span class="desc">면 종류별 삶는 시간</span></a></li>
       <li><a class="food-card" href="./dumpling/"><span class="icon c-dumpling">🥟</span><strong>냉동만두</strong><span class="desc">물만두·찐만두·군만두</span></a></li>
       <li><a class="food-card" href="./potato/"><span class="icon c-potato">🥔</span><strong>감자·고구마·밤</strong><span class="desc">옥수수 삶기, 뜸 시간까지</span></a></li>
       <li><a class="food-card" href="./veggie/"><span class="icon c-veggie">🥦</span><strong>채소 데치기</strong><span class="desc">시금치·브로콜리·콩나물</span></a></li>
