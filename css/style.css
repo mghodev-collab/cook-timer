@@ -392,3 +392,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   max-width: none;
   border-radius: 14px;
 }
+/* 음식 탭: 안 선택된 탭은 연한 배경, 테두리·그림자 없음 */
+.tab { background: #eef2ee; border-color: transparent; box-shadow: none; }
+.tab:hover { background: #e2ebe2; }
+.tab.active { background: var(--green); border-color: var(--green); color: #fff; box-shadow: none; }
