@@ -412,3 +412,13 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .hero { background: #2e7d32; }
 .start-btn { box-shadow: 0 4px 12px rgba(46,125,50,.28); }
 .choice-time, .summary strong { color: var(--amber); }
+/* 탭 이모지 색 원 (허브 카드와 같은 색) */
+.tab .tab-emoji { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #eef2ee; font-size: 19px; line-height: 1; }
+.tab .tab-emoji.c-egg { background: #fff1cf; }
+.tab .tab-emoji.c-ramen { background: #ffe1da; }
+.tab .tab-emoji.c-pasta { background: #ffe8d0; }
+.tab .tab-emoji.c-dumpling { background: #f7ead2; }
+.tab .tab-emoji.c-potato { background: #f1e2d0; }
+.tab .tab-emoji.c-veggie { background: #d9f0dc; }
+.tab .tab-emoji.c-tea { background: #e8f1d2; }
+.tab .tab-emoji.c-custom { background: #e6e9f2; }
