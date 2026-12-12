@@ -396,3 +396,14 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .tab { background: #eef2ee; border-color: transparent; box-shadow: none; }
 .tab:hover { background: #e2ebe2; }
 .tab.active { background: var(--green); border-color: var(--green); color: #fff; box-shadow: none; }
+/* 제목 영역과 탭 사이 간격을 8의 배수로 */
+.tabs { padding-top: 16px; }
+
+/* 폰: 선택된 탭과 겹치는 소제목은 화면에서만 숨김 (검색·접근성용으로는 남김) */
+@media (max-width: 520px) {
+  .panel-title {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .panel { padding-top: 16px; }
+}
