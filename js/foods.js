@@ -55,9 +55,9 @@ window.FOODS = [
     title: "라면 끓이기",
     hint: "물이 끓으면 면과 스프를 넣고 시작을 누르세요.",
     options: [
-      { label: "꼬들면", seconds: 210, desc: "꼬들한 식감 · 1봉 · 물 약 550ml" },
-      { label: "기본 봉지라면", seconds: 270, desc: "포장지 권장 시간 · 1봉 · 물 약 550ml" },
-      { label: "푹 익힌 면", seconds: 330, desc: "부드럽게 퍼진 면 · 1봉 · 물 약 550ml" }
+      { label: "꼬들면", seconds: 210, desc: "기본보다 1분 짧게 · 1봉 · 물 약 550ml" },
+      { label: "기본 봉지라면", seconds: 270, desc: "신라면 포장지 기준 · 1봉 · 물 약 550ml" },
+      { label: "푹 익힌 면", seconds: 330, desc: "기본보다 1분 길게 · 1봉 · 물 약 550ml" }
     ],
     modifiers: [
       { id: "cup", label: "컵라면 (뜨거운 물 붓고 기다리기)", seconds: -30, default: false }
