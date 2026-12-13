@@ -237,7 +237,7 @@ body {
 .time-table th { background: #f6f8f5; color: var(--ink); }
 .time-table td:first-child { font-weight: 700; white-space: nowrap; }
 
-footer { margin-top: auto; text-align: center; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); font-size: .8rem; color: #5f665f; background: var(--bg); }
+footer { margin-top: auto; text-align: center; padding: 20px 20px calc(64px + env(safe-area-inset-bottom)); font-size: .8rem; color: #5f665f; background: var(--bg); }
 footer p { margin: 2px 0; }
 footer a { color: #5f665f; display: inline-block; padding: 8px 4px; }
 /* 링크 색 통일 (방문 전/후 모두 초록 계열, 음식 카드는 제외) */
@@ -258,16 +258,18 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   position: fixed;
   right: max(10px, calc((100vw - 600px) / 2 + 10px));
   bottom: calc(18px + env(safe-area-inset-bottom));
-  width: 40px; height: 40px;
-  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   border: none; border-radius: 50%;
   background: var(--green); color: #fff;
-  font: inherit; font-size: 1.4rem; font-weight: 700; line-height: 1;
+  font: inherit; font-size: 0; line-height: 1;
   box-shadow: 0 4px 12px rgba(0,0,0,.25);
   cursor: pointer;
   z-index: 50;
   -webkit-tap-highlight-color: transparent;
 }
+.to-top::before { content: ""; width: 9px; height: 9px; margin-top: 5px; border-left: 2.5px solid #fff; border-top: 2.5px solid #fff; transform: rotate(45deg); }
+.to-top::after { content: "TOP"; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 1; }
 .to-top[hidden] { display: none; }
 .to-top:active { background: var(--green-dark); transform: scale(.94); }
 .to-top:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }
