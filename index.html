@@ -65,6 +65,15 @@
     .steps li { position: relative; margin: 10px 0; padding-left: 36px; counter-increment: step; }
     .steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; }
     article.guide { padding-bottom: 6px; }
+    .guide ul.guide-cards { list-style: none; padding: 0; margin: 8px 0 0; }
+    .guide .guide-cards li { margin: 0 0 8px; padding: 0; }
+    .guide .guide-cards a, .guide .guide-cards a:visited { display: flex; align-items: center; box-sizing: border-box; min-height: 56px; padding: 12px 14px; border: 1px solid #c9d3ca; border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; }
+    .guide .guide-cards a:hover, .guide .guide-cards a:focus-visible { border-color: #3f9b4a; outline: 2px solid #3f9b4a; outline-offset: 2px; }
+    .guide .guide-cards a:active { transform: scale(.98); }
+    .guide .guide-cards a::after { content: "›"; margin-left: auto; padding-left: 10px; color: #8a948b; font-size: 1.4em; line-height: 1; }
+    .guide-cards .gbody { display: block; flex: 1; min-width: 0; }
+    .guide-cards strong { display: block; font-size: 15px; color: var(--ink); }
+    .guide-cards .gd { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: #5b6b5d; }
   </style>
 
   <script src="js/ads.js" defer></script>
@@ -138,11 +147,11 @@
   </article>
   <section class="guide" aria-labelledby="guideTitle">
     <h2 id="guideTitle">요리 가이드</h2>
-    <ul>
-      <li><a href="./guide/cooking-methods/">데치기·삶기·찌기 차이</a> – 조리법에 따라 무엇이 달라지는지</li>
-      <li><a href="./guide/cooking-time-factors/">조리 시간이 달라지는 이유</a> – 같은 음식도 시간이 달라지는 까닭</li>
-      <li><a href="./guide/timer-tips/">요리 타이머 활용법</a> – 여러 타이머, 화면 꺼짐 방지, 뜸 알림 쓰는 법</li>
-      <li><a href="./about/">만든 사람 이야기</a> – 요리 타이머를 만든 이유</li>
+    <ul class="guide-cards">
+      <li><a href="./guide/cooking-methods/"><span class="gbody"><strong>데치기·삶기·찌기 차이</strong><span class="gd">조리법에 따라 무엇이 달라지는지</span></span></a></li>
+      <li><a href="./guide/cooking-time-factors/"><span class="gbody"><strong>조리 시간이 달라지는 이유</strong><span class="gd">같은 음식도 시간이 달라지는 까닭</span></span></a></li>
+      <li><a href="./guide/timer-tips/"><span class="gbody"><strong>요리 타이머 활용법</strong><span class="gd">여러 타이머, 화면 꺼짐 방지, 뜸 알림 쓰는 법</span></span></a></li>
+      <li><a href="./about/"><span class="gbody"><strong>만든 사람 이야기</strong><span class="gd">요리 타이머를 만든 이유</span></span></a></li>
     </ul>
   </section>
   <footer>
