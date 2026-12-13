@@ -149,7 +149,7 @@ body {
 /* timers */
 .timer-section { padding: 18px; background: #f8faf7; border-top: 1px solid var(--line); border-bottom: 8px solid #eef1ed; }
 .timer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-.timer-head h2 { margin: 0; font-size: 1.02rem; }
+.timer-head h2 { margin: 0; font-size: 1.15rem; }
 .wake-status { font-size: .78rem; color: var(--green-dark); white-space: nowrap; }
 .link-btn {
   margin-left: auto;
