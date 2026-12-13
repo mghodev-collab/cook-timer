@@ -239,7 +239,7 @@ body {
 
 footer { margin-top: auto; text-align: center; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); font-size: .8rem; color: #5f665f; background: var(--bg); }
 footer p { margin: 2px 0; }
-footer a { color: #5f665f; }
+footer a { color: #5f665f; display: inline-block; padding: 8px 4px; }
 /* 링크 색 통일 (방문 전/후 모두 초록 계열, 음식 카드는 제외) */
 .guide a:not(.food-card), .guide a:not(.food-card):visited { color: var(--green-dark); }
 .guide a:not(.food-card):hover, .guide a:not(.food-card):focus-visible { color: var(--green); }
@@ -256,9 +256,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 /* 맨 위로 버튼 */
 .to-top {
   position: fixed;
-  right: max(16px, calc((100vw - 600px) / 2 + 16px));
+  right: max(10px, calc((100vw - 600px) / 2 + 10px));
   bottom: calc(18px + env(safe-area-inset-bottom));
-  width: 46px; height: 46px;
+  width: 40px; height: 40px;
   display: flex; align-items: center; justify-content: center;
   border: none; border-radius: 50%;
   background: var(--green); color: #fff;
