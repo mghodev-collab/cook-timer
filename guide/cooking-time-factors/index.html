@@ -17,6 +17,15 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    @media (max-width: 520px) {
+      .time-table.stack, .stack tbody, .stack tr, .stack td { display: block; }
+      .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .stack tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .time-table.stack td { border: 0; padding: 3px 0; }
+      .time-table.stack td:first-child { white-space: normal; font-size: 1.1rem; color: var(--ink); }
+    }
+  </style>
 </head>
 <body>
 <div class="container">
@@ -29,7 +38,7 @@
     <h2>같은 요리인데 왜 시간이 다를까</h2>
     <p>레시피대로 했는데 덜 익거나 너무 익은 경험이 있을 겁니다. 조리 시간은 정해진 값이 아니라 <strong>재료 속까지 열이 전달되는 데 걸리는 시간</strong>이기 때문입니다. 그 속도를 바꾸는 요인을 아래 표로 정리했습니다.</p>
 
-    <table class="time-table">
+    <table class="time-table stack">
       <thead>
         <tr><th>요인</th><th>시간에 미치는 영향</th></tr>
       </thead>
