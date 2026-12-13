@@ -259,7 +259,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   right: max(10px, calc((100vw - 600px) / 2 + 10px));
   bottom: calc(18px + env(safe-area-inset-bottom));
   width: 48px; height: 48px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
   border: none; border-radius: 50%;
   background: var(--green); color: #fff;
   font: inherit; font-size: 0; line-height: 1;
@@ -268,8 +268,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   z-index: 50;
   -webkit-tap-highlight-color: transparent;
 }
-.to-top::before { content: ""; width: 9px; height: 9px; margin-top: 5px; border-left: 2.5px solid #fff; border-top: 2.5px solid #fff; transform: rotate(45deg); }
-.to-top::after { content: "TOP"; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .02em; line-height: 1; }
+.to-top::before { content: ""; width: 8px; height: 8px; margin-top: 3px; border-left: 2px solid #fff; border-top: 2px solid #fff; transform: rotate(45deg); }
+.to-top::after { content: "TOP"; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .04em; line-height: 1; }
 .to-top[hidden] { display: none; }
 .to-top:active { background: var(--green-dark); transform: scale(.94); }
 .to-top:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }
