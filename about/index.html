@@ -17,6 +17,15 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="stylesheet" href="../css/style.css">
+  <style>
+    @media (max-width: 520px) {
+      .time-table.stack, .stack tbody, .stack tr, .stack td { display: block; }
+      .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .stack tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .time-table.stack td { border: 0; padding: 3px 0; }
+      .time-table.stack td:first-child { white-space: normal; font-size: 1.1rem; color: var(--ink); }
+    }
+  </style>
 </head>
 <body>
 <div class="container">
@@ -31,7 +40,7 @@
     <p>그래서 흩어진 기준을 직접 정리해 두고, 요리하다가 바로 꺼내 쓸 수 있는 타이머로 만들어 보기로 했습니다. 달걀로 시작했지만 지금은 라면, 파스타, 만두, 감자·고구마·밤, 채소 데치기, 차 우리기까지 넓혀 왔습니다.</p>
 
     <h2>이런 점을 신경 썼습니다</h2>
-    <table class="time-table">
+    <table class="time-table stack">
       <thead>
         <tr><th>특징</th><th>이유</th></tr>
       </thead>
