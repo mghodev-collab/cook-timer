@@ -432,3 +432,4 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .top-menu { display: flex; gap: 22px; margin: 10px -18px 0; padding: 0 18px; border-top: 1px solid rgba(255,255,255,.2); }
 .top-menu a { padding: 10px 2px 8px; color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; border-bottom: 3px solid transparent; }
 .top-menu a[aria-current="page"] { color: #f6cf80; border-bottom-color: #f6cf80; }
+.hero.has-menu .home-btn { display: none; }
