@@ -424,3 +424,10 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .tab .tab-emoji.c-veggie { background: #d9f0dc; }
 .tab .tab-emoji.c-tea { background: #e8f1d2; }
 .tab .tab-emoji.c-custom { background: #e6e9f2; }
+/* 상단 메뉴 + 짙은 초록 */
+:root { --green: #234534; --green-dark: #1b3628; }
+.hero { background: #234534; }
+.hero.has-menu { text-align: left; padding-bottom: 0; border-radius: 0; }
+.top-menu { display: flex; gap: 22px; margin-top: 8px; }
+.top-menu a { padding: 10px 2px 8px; color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; border-bottom: 3px solid transparent; }
+.top-menu a[aria-current="page"] { color: #f6cf80; border-bottom-color: #f6cf80; }
