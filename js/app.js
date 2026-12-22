@@ -93,6 +93,8 @@
       tabs[i].classList.toggle("active", on);
       tabs[i].setAttribute("aria-selected", on ? "true" : "false");
     }
+    var cur = tabNav.querySelector(".tab.active");
+    if (cur) tabNav.scrollLeft = cur.offsetLeft - 16;
     if (updateHash && history.replaceState) history.replaceState(null, "", "#" + id);
     if (id === CUSTOM_ID) renderCustom(); else renderFood(findFood(id));
   }
