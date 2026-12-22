@@ -433,3 +433,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .top-menu a { padding: 10px 2px 8px; color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; border-bottom: 3px solid transparent; }
 .top-menu a[aria-current="page"] { color: #f6cf80; border-bottom-color: #f6cf80; }
 .hero.has-menu .home-btn { display: none; }
+/* 음식 페이지: 음식 버튼을 상단 메뉴 바로 */
+.hero:has(+ .tabs) { border-radius: 0; box-shadow: none; padding-bottom: 12px; }
+.hero + .tabs { position: relative; display: flex; gap: 22px; overflow-x: auto; margin: 0; padding: 0 18px; background: #234534; border-top: 1px solid rgba(255,255,255,.2); scrollbar-width: none; }
+.hero + .tabs .tab { flex: 0 0 auto; padding: 12px 2px 9px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: #fff; font-size: .95rem; font-weight: 700; white-space: nowrap; }
+.hero + .tabs .tab.active { color: #f6cf80; border-bottom-color: #f6cf80; }
+.hero + .tabs .tab .tab-emoji { display: none; }
