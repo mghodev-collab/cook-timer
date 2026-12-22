@@ -439,3 +439,5 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .hero + .tabs .tab { flex: 0 0 auto; padding: 12px 2px 9px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: #fff; font-size: .95rem; font-weight: 700; white-space: nowrap; }
 .hero + .tabs .tab.active { color: #f6cf80; border-bottom-color: #f6cf80; }
 .hero + .tabs .tab .tab-emoji { display: none; }
+.hero:has(+ .tabs) { text-align: left; }
+.hero + .tabs ~ .panel .panel-title { display: none; }
