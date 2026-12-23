@@ -465,10 +465,10 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 :root { --tint: #edf4e4; --fill: #f1f3f0; --sub: #59635a; --hair: #e6eae4; --red: #c9363b; }
 .home-page { background: #fff; }
 .home-page .container { box-shadow: none; }
-.home-page .site-head { border-bottom: 0; }
+.home-page .site-head { border-bottom: 1px solid transparent; border-image: linear-gradient(#dfe4dc, #dfe4dc) 1 / 0 0 1px / 0 100vw; } /* 선이 화면 양 끝까지 */
 .home-page footer { margin-top: 56px; }
 .home button, .dock button { border: 0; font: inherit; color: inherit; cursor: pointer; }
-.home { padding: 8px 18px 0; }
+.home { padding: 16px 18px 0; }
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .home-top h2 { margin: 0; font-size: 1.45rem; line-height: 1.35; font-weight: 700; letter-spacing: -.03em; }
 .more-link { display: inline-flex; align-items: center; min-height: 44px; padding-right: 4px; color: var(--sub); font-size: .93rem; font-weight: 500; text-decoration: none; }
@@ -485,13 +485,19 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .dial-text { position: absolute; inset: 15% 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .dial-text b { font-size: 3.1rem; line-height: 1; font-weight: 800; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .dial-text small { margin-top: 8px; color: var(--sub); font-size: .85rem; font-weight: 500; }
-.opts { display: grid; gap: 2px; }
-.opts button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-radius: 14px; background: none; text-align: left; font-size: 1rem; font-weight: 500; line-height: 1.35; }
+.opts { display: grid; }
+.opts button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 12px; background: none; text-align: left; font-size: 1rem; font-weight: 500; line-height: 1.35; }
+.home .opts button + button { border-top: 1px solid #d5e2c7; }
+/* 동그라미: 하나를 고르는 칸이라는 표시 */
+.opts button::before { content: ""; flex: none; box-sizing: border-box; width: 21px; height: 21px; border: 2px solid #87927f; border-radius: 50%; background: #fff; }
+.opts button[aria-pressed="true"]::before { border: 6.5px solid var(--green); }
 .opts small, .mod small { display: block; color: var(--sub); font-size: .84rem; font-weight: 500; }
-.opt-time { flex: none; color: var(--sub); font-variant-numeric: tabular-nums; }
-.opts button[aria-pressed="true"] { min-height: 58px; background: #fff; font-weight: 700; }
+.opts small { font-size: .8rem; letter-spacing: -.035em; }
+.opt-time { flex: none; margin-left: auto; color: var(--sub); font-variant-numeric: tabular-nums; }
+.opts button[aria-pressed="true"] { min-height: 58px; border-radius: 14px; background: #fff; font-weight: 700; }
+.home .opts button[aria-pressed="true"], .home .opts button[aria-pressed="true"] + button { border-top-color: transparent; }
 .opts button[aria-pressed="true"] .opt-time { color: var(--green); }
-.mod { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; margin-top: 2px; padding: 0 14px; font-size: .95rem; line-height: 1.35; cursor: pointer; }
+.mod { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-top: 1px solid #d5e2c7; font-size: .95rem; line-height: 1.35; cursor: pointer; }
 .mod input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 14px; background: #87927f; cursor: pointer; }
 .mod input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .mod input:checked { background: var(--green); }
@@ -646,12 +652,20 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .dock.ringing .main:focus-visible { outline-color: var(--ink); }
 
 @media (max-width: 559px) {
-  /* 타이머가 켜져 있으면 달걀을 접어 시작 버튼이 막대 위로 오게 */
-  .has-dock .work { padding-top: 16px; }
-  .has-dock .dial { width: auto; margin-bottom: 14px; }
-  .has-dock .dial svg { display: none; }
-  .has-dock .dial-text { position: static; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 12px; padding: 0 14px; }
-  .has-dock .dial-text b { font-size: 2.5rem; }
+  /* 폰: 시작 버튼을 달걀 옆에 두어 첫 화면에 보이게 (주소창을 뺀 높이 약 625px 기준) */
+  .home { padding-top: 8px; }
+  .home-top { margin-bottom: 6px; }
+  .home .chips { margin-bottom: 12px; }
+  .work { display: grid; grid-template-columns: 124px 1fr; column-gap: 16px; padding: 14px 12px 8px; }
+  .work > div:last-child { display: contents; }
+  .dial { grid-row: 1 / 3; width: 124px; margin: 0; }
+  .dial-text b { font-size: 2.4rem; }
+  .dial-text small { margin-top: 5px; font-size: .76rem; }
+  .home .dial-text b.long { font-size: 1.65rem; }
+  .work-hint { grid-row: 1; grid-column: 2; align-self: end; margin: 0 0 10px; text-align: left; }
+  .home .go { grid-row: 2; grid-column: 2; align-self: start; min-height: 60px; margin: 0; }
+  .work .opts, .work .time-form, #mods { grid-column: 1 / 3; }
+  .work .opts, .work .time-form { margin-top: 12px; }
 }
 @media (max-width: 359px) {
   .dock-bar { gap: 6px; padding-left: 14px; padding-right: 14px; }
