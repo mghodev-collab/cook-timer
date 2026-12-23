@@ -37,8 +37,19 @@
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) { try { audioCtx = new Ctx(); } catch (e) {} }
   }
+  // 소리가 막혀 있으면 풀어 달라고 요청하고, 바로 풀렸을 때만 울림 (밀린 소리가 한꺼번에 나지 않게)
+  var resuming = false;
   function beep() {
-    if (!audioCtx) return;
+    if (!audioCtx || resuming) return;
+    if (audioCtx.state === "running") { sound(); return; }
+    var asked = Date.now();
+    resuming = true;
+    audioCtx.resume().then(function () {
+      resuming = false;
+      if (Date.now() - asked < 1500) sound();
+    }, function () { resuming = false; });
+  }
+  function sound() {
     var t0 = audioCtx.currentTime;
     [0, 0.25, 0.5].forEach(function (d) {
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -51,6 +62,7 @@
     });
   }
   document.addEventListener("pointerdown", unlockAudio, { passive: true });
+  document.addEventListener("pointerup", unlockAudio, { passive: true }); // 터치는 손을 뗄 때 허용됨
 
   // ───────── state ─────────
   // timer: { id, food, title, total, endAt|null, remaining (when paused), done, ack }
@@ -745,13 +757,14 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     update();
   })();
   buildTabs();
-  selectFood(window.START_FOOD || (location.hash || "").slice(1) || FOODS[0].id, false);
+  if (panel) selectFood(window.START_FOOD || (location.hash || "").slice(1) || FOODS[0].id, false);
   window.addEventListener("hashchange", function () {
     if (!window.START_FOOD && panel) selectFood(location.hash.slice(1), false);
   });
   dock = listEl ? null : buildDock();
   buildPicker();
   syncCards();
+  if (timers.some(function (t) { return t.endAt; })) unlockAudio(); // 다른 페이지에서 켠 타이머도 울리게 미리 준비
   tick();
   // 뒤로 가기로 돌아왔을 때, 다른 페이지에서 바뀐 타이머를 다시 읽음
   window.addEventListener("pageshow", function (e) {

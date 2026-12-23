@@ -497,7 +497,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .opts button[aria-pressed="true"] { min-height: 58px; border-radius: 14px; background: #fff; font-weight: 700; }
 .home .opts button[aria-pressed="true"], .home .opts button[aria-pressed="true"] + button { border-top-color: transparent; }
 .opts button[aria-pressed="true"] .opt-time { color: var(--green); }
-.mod { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-top: 1px solid #d5e2c7; font-size: .95rem; line-height: 1.35; cursor: pointer; }
+.mod { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; padding: 0 12px; border-top: 1px solid #d5e2c7; font-size: .95rem; line-height: 1.35; cursor: pointer; }
 .mod input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 14px; background: #87927f; cursor: pointer; }
 .mod input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .mod input:checked { background: var(--green); }
