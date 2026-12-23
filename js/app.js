@@ -109,7 +109,7 @@
       var lab = el("label", "choice");
       var input = el("input");
       input.type = "radio"; input.name = "opt"; input.value = i;
-      if (i === 0) input.checked = true;
+      input.autocomplete = "off"; if (i === 0) input.checked = true;
       var body = el("span", "choice-body");
       body.appendChild(el("span", "choice-label", o.label));
       body.appendChild(el("span", "choice-desc", o.desc || ""));
@@ -124,7 +124,7 @@ lab.appendChild(el("span", "choice-time", clock(o.seconds + (o.rest || 0))));
       var lab = el("label", "check");
       lab.dataset.modWrap = m.id;
       var input = el("input");
-      input.type = "checkbox"; input.dataset.mod = m.id; input.checked = !!m.default;
+      input.type = "checkbox"; input.autocomplete = "off"; input.dataset.mod = m.id; input.checked = !!m.default;
       lab.appendChild(input);
       lab.appendChild(el("span", null, m.label + " (" + (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds)) + ")"));
       panel.appendChild(lab);
@@ -234,6 +234,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   var listEl = $("#timerList");
   var emptyEl = $("#emptyNotice");
   var cards = {}; // id -> {root, time, bar, pauseBtn}
+  var dock = null;  // 화면 아래 막대 (#timerList가 없는 페이지)
 
   function addTimer(food, title, sec, rest) {
     unlockAudio();
@@ -271,6 +272,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   }
 
   function syncCards() {
+    if (!listEl) return; // 막대(dock)를 쓰는 페이지
     var ids = {};
     timers.forEach(function (t) { ids[t.id] = true; });
     Object.keys(cards).forEach(function (id) {
@@ -320,7 +322,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         if (rem > 0 && t.rest - rem <= 30) { restRing = true; notifyRest(t); }
       }
       if (!t.done && rem <= 0) {
-        t.done = true; t.endAt = null; t.remaining = 0; t.doneAt = now; changed = true;
+        t.done = true; t.endedAt = t.endAt; t.endAt = null; t.remaining = 0; t.doneAt = now; changed = true;
         notify(t);
       }
       if (t.done && !t.ack && now - (t.doneAt || now) > 60000) t.ack = true; // 1분 후 자동 멈춤
@@ -356,9 +358,10 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       : soonest ? clock(soonest.rem) + " · " + soonest.t.title.replace(/^\S+\s/, "")
       : BASE_TITLE;
     setWakeLock(running > 0 || ringing);
+    if (dock) dock.update();
   }
 
-  var clearDone = $("#clearDone");
+  var clearDone = $("#clearDone") || el("button");
   clearDone.addEventListener("click", function () {
     timers = timers.filter(function (t) { return !t.done; });
     save(); syncCards(); tick();
@@ -367,7 +370,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   var clearAll = el("button", clearDone.className, "전체 삭제");
   clearAll.type = "button";
   clearAll.hidden = true;
-  clearDone.parentNode.insertBefore(clearAll, clearDone.nextSibling);
+  if (clearDone.parentNode) clearDone.parentNode.insertBefore(clearAll, clearDone.nextSibling);
   clearAll.addEventListener("click", function () {
     if (!timers.length) return;
     if (!confirm("진행 중인 타이머를 포함해 모든 타이머를 삭제할까요?")) return;
@@ -392,7 +395,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
 
   // ───────── screen wake lock ─────────
   var wakeLock = null, wakeWanted = false, wakePending = false;
-  var wakeStatus = $("#wakeStatus");
+  var wakeStatus = $("#wakeStatus") || el("span");
   function setWakeLock(want) {
     if (want === wakeWanted && (!want || wakeLock)) return;
     wakeWanted = want;
@@ -413,6 +416,298 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") tick();
   });
+
+  // ───────── 타이머 고르기 (허브와 음식 페이지, #work가 있을 때만) ─────────
+  function plain(title) { return title.replace(/^\S+\s/, ""); } // 맨 앞 이모지 제거
+  function button(cls, text, fn, key) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    if (key) b.dataset.key = key;
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function buildPicker() {
+    var work = $("#work"), nav = $("#chips"), tipBox = $("#foodTips"), page = window.START_FOOD;
+    if (!work || !FOODS.length) return;
+    var root = window.SITE_ROOT || "./";
+    work.innerHTML =
+      '<div class="dial"><svg viewBox="8 5 184 228" aria-hidden="true"><path d="M100 7C53 7 11 79 11 138a89 92 0 0 0 178 0C189 79 147 7 100 7Z"/></svg>' +
+      '<div class="dial-text" aria-live="polite"><b id="dialTime"></b><small id="dialSub"></small></div></div>' +
+      '<div><div class="opts" id="opts" role="group" aria-label="종류 선택"></div><div id="mods"></div>' +
+      '<button type="button" class="go" id="go">타이머 시작</button><p class="work-hint" id="workHint"></p></div>';
+    // 음식 페이지의 메뉴는 foods.js에서 자동으로 만듦 (허브는 HTML에 있음)
+    if (page) FOODS.concat([{ id: CUSTOM_ID, name: "직접 설정" }]).forEach(function (f) {
+      var a = el("a", null, f.name);
+      a.href = root + f.id + "/"; a.dataset.food = f.id;
+      nav.appendChild(a);
+    });
+    var chips = nav.querySelectorAll("a"), go = $("#go");
+    var food, opt, on;
+    var minIn, secIn, nameIn, presetBtns = []; // 직접 설정 페이지에서만 사용
+
+    function skipped(m) { return (opt.skip || []).indexOf(m.id) !== -1; }
+    function compute() {
+      if (minIn) return { sec: num(minIn, 180) * 60 + num(secIn, 59), rest: 0 };
+      var sec = opt.seconds;
+      (food.modifiers || []).forEach(function (m) { if (on[m.id] && !skipped(m)) sec += m.seconds; });
+      return { sec: Math.max(5, sec), rest: opt.rest || 0 };
+    }
+    function refresh() {
+      var c = compute(), diff = c.sec - opt.seconds;
+      $("#dialTime").textContent = clock(c.sec + c.rest).replace(/^0/, "");
+      $("#dialSub").textContent = c.rest ? "조리 " + human(c.sec) + " + 뜸 " + human(c.rest)
+        : diff ? human(opt.seconds) + (diff > 0 ? " + " : " − ") + human(Math.abs(diff))
+        : food.title;
+      $("#workHint").textContent = c.rest ? "불을 끌 때 한 번, 뜸까지 끝나면 다시 알려 드려요." : food.hint || "";
+    }
+    // 직접 설정 페이지: 시간 입력, 자주 쓰는 시간, 이름
+    function num(input, max) { return Math.min(max, Math.max(0, parseInt(input.value, 10) || 0)); }
+    function refreshCustom() {
+      var sec = compute().sec;
+      $("#dialTime").classList.toggle("long", sec >= 3600); // 1시간부터는 글자를 줄임
+      $("#dialTime").textContent = clock(sec).replace(/^0/, "");
+      $("#dialSub").textContent = nameIn.value.trim() || "내 타이머";
+      presetBtns.forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.sec === sec ? "true" : "false"); });
+    }
+    function drawCustom() {
+      var form = $("#opts"), presets = el("div", "time-presets");
+      form.className = "time-form"; form.setAttribute("aria-label", "시간 입력");
+      function field(label, value, max) {
+        var lab = el("label", "time-field"), input = el("input");
+        input.type = "number"; input.inputMode = "numeric"; input.min = 0; input.max = max;
+        input.value = value; input.autocomplete = "off";
+        input.addEventListener("focus", function () { input.select(); });
+        input.addEventListener("input", refreshCustom);
+        input.addEventListener("change", function () { input.value = num(input, max); refreshCustom(); });
+        lab.appendChild(input); lab.appendChild(el("span", null, label));
+        form.appendChild(lab);
+        return input;
+      }
+      minIn = field("분", 5, 180); secIn = field("초", 0, 59);
+      [60, 180, 300, 600, 900, 1800].forEach(function (s) {
+        var b = button("", human(s), function () { minIn.value = Math.floor(s / 60); secIn.value = s % 60; refreshCustom(); });
+        b.dataset.sec = s; presetBtns.push(b); presets.appendChild(b);
+      });
+      form.appendChild(presets);
+      nameIn = el("input", "time-name");
+      nameIn.type = "text"; nameIn.maxLength = 30; nameIn.autocomplete = "off";
+      nameIn.placeholder = "이름 (선택) · 예: 밥 뜸 들이기"; nameIn.setAttribute("aria-label", "타이머 이름 (선택)");
+      nameIn.addEventListener("input", refreshCustom);
+      form.appendChild(nameIn);
+      $("#workHint").textContent = "분은 180까지 넣을 수 있어요.";
+      refreshCustom();
+    }
+    function drawOptions(focus) {
+      var opts = $("#opts"), mods = $("#mods");
+      opts.textContent = ""; mods.textContent = "";
+      food.options.forEach(function (o) {
+        var b = button("", null, function () { opt = o; drawOptions(true); });
+        var name = el("span", "opt-name", o.label);
+        if (o === opt && o.desc) name.appendChild(el("small", null, o.desc));
+        b.appendChild(name);
+        b.appendChild(el("span", "opt-time", human(o.seconds + (o.rest || 0))));
+        b.setAttribute("aria-pressed", o === opt ? "true" : "false");
+        opts.appendChild(b);
+        if (focus && o === opt) b.focus({ preventScroll: true });
+      });
+      (food.modifiers || []).forEach(function (m) {
+        if (skipped(m)) return;
+        var lab = el("label", "mod"), text = el("span", null, m.label), input = el("input");
+        text.appendChild(el("small", null, (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds))));
+        input.type = "checkbox"; input.autocomplete = "off"; input.checked = on[m.id];
+        input.addEventListener("change", function () { on[m.id] = input.checked; refresh(); });
+        lab.appendChild(text); lab.appendChild(input);
+        mods.appendChild(lab);
+      });
+      refresh();
+    }
+    function drawTips() {
+      var tips = food.tips || [];
+      tipBox.textContent = "";
+      tipBox.hidden = !tips.length;
+      tipBox.appendChild(el("h2", null, food.name + ", 알아두면 좋아요"));
+      (page ? tips : tips.slice(0, 3)).forEach(function (t, i) {
+        var d = el("details"), p = el("p");
+        p.innerHTML = t.a; d.open = !!page && i === 0; // 허브는 모두 접어 둠
+        d.appendChild(el("summary", null, t.q)); d.appendChild(p);
+        tipBox.appendChild(d);
+      });
+      if (page) return;
+      var more = el("a", "tips-more", food.name + " 팁과 시간표 모두 보기");
+      more.href = root + food.id + "/#foodTips";
+      tipBox.appendChild(more);
+    }
+    function pick(id) {
+      var custom = page === CUSTOM_ID;
+      food = custom ? { id: CUSTOM_ID } : findFood(id) || FOODS[0];
+      if (!custom) {
+        opt = food.options[0];
+        on = {};
+        (food.modifiers || []).forEach(function (m) { on[m.id] = !!m.default; });
+      }
+      for (var i = 0; i < chips.length; i++) {
+        if (chips[i].dataset.food === food.id) {
+          chips[i].setAttribute("aria-current", page ? "page" : "true");
+          if (page) nav.scrollLeft = chips[i].offsetLeft - nav.offsetLeft - 60;
+        } else chips[i].removeAttribute("aria-current");
+      }
+      if (custom) return drawCustom();
+      drawOptions(); drawTips();
+    }
+
+    if (!page) nav.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // 새 탭으로 열기는 그대로
+      e.preventDefault();
+      pick(a.dataset.food);
+      if (history.replaceState) history.replaceState(null, "", "#" + food.id);
+    });
+    go.addEventListener("click", function () {
+      var c = compute(), n = 1, title;
+      var base = minIn ? "⏱️ " + (nameIn.value.trim() || "내 타이머") : food.emoji + " " + food.name + " · " + opt.label;
+      if (c.sec <= 0) return minIn.focus();
+      title = base;
+      while (timers.some(function (t) { return t.title === title; })) title = base + " " + (++n);
+      addTimer(food.id, title, c.sec + c.rest, c.rest);
+      // 두 번 눌림 방지
+      go.disabled = true; go.textContent = "시작했어요";
+      if (dock) dock.root.inert = true;
+      setTimeout(function () {
+        go.disabled = false; go.textContent = "타이머 시작";
+        if (dock) dock.root.inert = false;
+      }, 900);
+    });
+    if (!page) window.addEventListener("hashchange", function () { pick(location.hash.slice(1)); });
+
+    pick(page || location.hash.slice(1));
+    // 허브의 "모두 보기"로 왔을 때: 팁은 방금 만들어졌으므로 직접 이동 (새로고침·뒤로 가기는 브라우저가 기억한 위치 유지)
+    var nav0 = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (page && location.hash === "#foodTips" && !tipBox.hidden && (!nav0 || nav0.type === "navigate")) tipBox.scrollIntoView();
+  }
+
+  // ───────── 진행 중 타이머 막대 (#timerList가 없는 페이지) ─────────
+  function buildDock() {
+    var shade = el("div", "dock-shade"), root = el("section", "dock");
+    var sheet = el("div", "dock-sheet"), bar = el("div", "dock-bar");
+    root.id = "dock";
+    root.setAttribute("aria-label", "진행 중인 타이머");
+    sheet.id = "dockSheet";
+    root.appendChild(sheet); root.appendChild(bar);
+    document.body.appendChild(shade); document.body.appendChild(root);
+    var opened = false, drawn = null, order = [];
+
+    function rank(t) { var r = remainingOf(t); return t.done ? -1 : t.endAt ? r : 1e6 + r; }
+    function shortName(t) {
+      var s = plain(t.title), i = t.food === CUSTOM_ID ? -1 : s.indexOf(" · ");
+      if (i < 0) return s;
+      var no = (s.match(/ \d+$/) || [""])[0]; // 같은 타이머 번호
+      return s.slice(i + 3).split(/ [·(]/)[0].replace(/ \d+$/, "") + no;
+    }
+    function timeText(t) { return t.done ? "완료" : clock(remainingOf(t)).replace(/^0/, ""); }
+    function ended(t) {
+      var min = Math.floor((Date.now() - (t.endedAt || t.doneAt || Date.now())) / 60000);
+      return min < 1 ? "다 됐어요" : min < 60 ? min + "분 전에 끝남" : "한참 전에 끝남";
+    }
+    function phase(t, short) {
+      if (t.done) return ended(t);
+      if (!t.endAt) return "멈춤";
+      if (t.rest > 0) return t.restDone ? (short ? "불 끄고 뜸" : "불을 끄고 뚜껑을 덮어 뜸 들이는 중") : (short ? "불 끄기 " : "불 끄기까지 ") + clock(remainingOf(t) - t.rest).replace(/^0/, "");
+      return "";
+    }
+    function live(node, t, fn) { node._live = function () { var s = fn(t); if (node.textContent !== s) node.textContent = s; }; node.classList.add("live"); node._live(); return node; }
+    function open(v) {
+      opened = v; draw();
+      var f = v ? sheet.querySelector("button") : bar.querySelector("button");
+      if (f) f.focus({ preventScroll: true });
+    }
+    function stopBtn(t) { return button("pill main", t.ack ? "확인" : "알람 끄기", function () { removeTimer(t.id); }, "main" + t.id); }
+    function pauseBtn(t, cls) { return button(cls, t.endAt ? "일시정지" : "계속", function () { togglePause(t); }, "main" + t.id); }
+
+    // 그려진 모양이 바뀌어야 할 때만 다시 그림 (숫자는 매번 갱신)
+    function state() {
+      return opened + "|" + !!wakeLock + "|" + order.map(function (t) {
+        return t.id + (t.done ? (t.ack ? "a" : "d") : t.endAt ? "r" : "p") + (remainingOf(t) <= 30 ? "s" : "") + (t.restDone ? "h" : "");
+      }).join();
+    }
+    function sort() { order = timers.slice().sort(function (a, b) { return rank(a) - rank(b); }); }
+
+    function draw() {
+      sort();
+      if (!order.length) opened = false;
+      drawn = state();
+      var act = document.activeElement, key = act && root.contains(act) ? act.dataset.key : null;
+      sheet.textContent = ""; bar.textContent = "";
+      root.hidden = !order.length;
+      shade.hidden = sheet.hidden = !opened;
+      bar.hidden = opened;
+      document.body.classList.toggle("has-dock", !!order.length);
+      if (!order.length) { root.classList.remove("ringing"); return; }
+      root.classList.toggle("ringing", !opened && order[0].done && !order[0].ack);
+      if (opened) drawSheet(); else drawBar();
+      if (!opened) document.body.style.setProperty("--dock", root.offsetHeight + "px");
+      if (key) { var again = root.querySelector('[data-key="' + key + '"]'); if (again) again.focus({ preventScroll: true }); }
+    }
+    function drawBar() {
+      var t = order[0], next = order[1];
+      if (next) {
+        var rest = button("dock-rest", null, function () { open(true); }, "rest"), ls = el("span", "dock-next");
+        ls.appendChild(document.createTextNode(shortName(next) + " "));
+        ls.appendChild(live(el("b"), next, timeText));
+        if (order.length > 2) ls.appendChild(document.createTextNode(" 외 " + (order.length - 2) + "개"));
+        rest.appendChild(ls); rest.appendChild(el("span", "dock-all", "모두 보기"));
+        bar.appendChild(rest);
+      }
+      var main = button("dock-open" + (t.done || t.endAt ? "" : " paused") + (t.done ? " done" : t.restDone && t.rest ? " resting" : ""), null, function () { open(true); }, "open");
+      main.setAttribute("aria-haspopup", "dialog");
+      var name = el("span", "dock-name");
+      name.appendChild(el("span", null, shortName(t)));
+      name.appendChild(live(el("small"), t, function (t) { return phase(t, true) || (next ? "먼저 끝남" : "눌러서 조절"); }));
+      main.appendChild(live(el("b", "dock-time"), t, timeText));
+      main.appendChild(name);
+      bar.appendChild(main);
+      bar.appendChild(t.done ? stopBtn(t) : pauseBtn(t, "pill"));
+      bar.appendChild(button("pill", "+30초", function () { addTime(t, 30); }, "plus" + t.id));
+    }
+    function drawSheet() {
+      var head = el("div", "sheet-head"), title = el("strong", null, "타이머 " + order.length + "개");
+      if (wakeLock) title.appendChild(el("small", null, "화면 꺼짐 방지 중"));
+      head.appendChild(title);
+      head.appendChild(button("sheet-close", "접기", function () { open(false); }, "close"));
+      sheet.appendChild(head);
+      order.forEach(function (t) {
+        var item = el("div", "sheet-item" + (t.done ? " done" : !t.endAt ? " paused" : t.restDone && t.rest ? " resting" : ""));
+        var top = el("div", "sheet-top"), name = el("span", "sheet-name", plain(t.title)), ctl = el("div", "sheet-ctl");
+        name.appendChild(live(el("small"), t, function (t) { return phase(t); }));
+        top.appendChild(live(el("b", "dock-time"), t, timeText));
+        top.appendChild(name);
+        top.appendChild(button("sheet-del", "삭제", function () { removeTimer(t.id); }, "del" + t.id));
+        var minus = button("pill", "−30초", function () { addTime(t, -30); }, "minus" + t.id);
+        minus.disabled = t.done || remainingOf(t) <= 30;
+        ctl.appendChild(minus);
+        ctl.appendChild(t.done ? stopBtn(t) : pauseBtn(t, "pill main"));
+        ctl.appendChild(button("pill", "+30초", function () { addTime(t, 30); }, "plus" + t.id));
+        item.appendChild(top); item.appendChild(ctl);
+        sheet.appendChild(item);
+      });
+      if (order.length > 1) sheet.appendChild(button("sheet-clear", "모두 삭제", function () {
+        if (!confirm("진행 중인 타이머를 포함해 모든 타이머를 삭제할까요?")) return;
+        timers = []; save(); tick();
+      }, "clear"));
+    }
+
+    shade.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && opened) open(false); });
+    return {
+      root: root,
+      update: function () {
+        sort();
+        if (state() !== drawn) { draw(); return; }
+        var n = root.querySelectorAll(".live");
+        for (var i = 0; i < n.length; i++) n[i]._live();
+      }
+    };
+  }
 
   // ───────── boot ─────────
   var BASE_TITLE = document.title;
@@ -454,7 +749,17 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   window.addEventListener("hashchange", function () {
     if (!window.START_FOOD && panel) selectFood(location.hash.slice(1), false);
   });
+  dock = listEl ? null : buildDock();
+  buildPicker();
   syncCards();
   tick();
+  // 뒤로 가기로 돌아왔을 때, 다른 페이지에서 바뀐 타이머를 다시 읽음
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    try { timers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (err) { return; }
+    Object.keys(cards).forEach(function (id) { cards[id].root.remove(); });
+    cards = {};
+    syncCards(); tick();
+  });
   setInterval(tick, 250);
 })();

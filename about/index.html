@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
   <title>만든 사람 이야기 | 요리 타이머를 만든 이유 | 요리 타이머</title>
   <meta name="description" content="달걀을 제대로 삶고 싶어 시작한 요리 타이머, 만든 이유와 운영 원칙을 소개합니다.">
   <meta name="robots" content="index, follow">
@@ -17,46 +18,34 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="stylesheet" href="../css/style.css">
-  <style>
-    @media (max-width: 520px) {
-      .time-table.stack, .stack tbody, .stack tr, .stack td { display: block; }
-      .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      .stack tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
-      .time-table.stack td { border: 0; padding: 3px 0; }
-      .time-table.stack td:first-child { white-space: normal; font-size: 1.1rem; color: var(--ink); }
-      .time-table.stack td { font-size: .93rem; }
-      .time-table.stack td:first-child, .stack td:first-child strong { font-size: 1rem; }
-      .stack td:first-child span { font-size: .93rem; }
-    }
-  </style>
 </head>
-<body>
+<body class="home-page">
 <div class="container">
-  <header class="hero">
-    <h1><img src="../logo.png" alt="" width="30" height="37" style="vertical-align:middle;position:relative;top:-2px;margin-right:8px">요리 타이머</h1>
-    <p>만든 사람 이야기</p>
+  <header class="site-head">
+    <a class="brand" href="../"><span class="brand-mark"><img src="../logo.png" alt="" width="21" height="26"></span>요리 타이머</a>
+    <nav class="site-nav" aria-label="주 메뉴"><a href="../guide/">요리 가이드</a></nav>
   </header>
 
+  <div class="page-title quiet">
+    <h1>만든 사람 이야기</h1>
+  </div>
+
   <article class="guide">
-    <h2>요리 타이머를 만든 이유</h2>
-    <p>완벽한 달걀 하나 삶으려다 사이트까지 만들었습니다. 아버지께 달걀을 삶아 드릴 때마다 결과가 제각각이라, 변하지 않는 나만의 기준을 정해 보자 했던 게 시작이었습니다.</p>
-    <p>그래서 흩어진 기준을 직접 정리해 두고, 요리하다가 바로 꺼내 쓸 수 있는 타이머로 만들어 보기로 했습니다. 달걀로 시작했지만 지금은 라면, 파스타, 만두, 감자·고구마·밤, 채소 데치기, 차 우리기까지 넓혀 왔습니다.</p>
+    <p class="story-lead">완벽한 달걀 하나 삶으려다<br>사이트까지 만들었습니다.</p>
+    <p>아버지는 반숙을 좋아하십니다. 그래서 반숙으로 삶아 드리려고 하는데, 종종 반숙보다도 덜 익은 달걀이 나와 아버지를 당황스럽게 해 드린 기억이 있습니다.</p>
+    <p>삶을 때마다 결과가 제각각이라, 변하지 않는 나만의 기준을 정해 보자 했던 게 시작이었습니다. 흩어진 기준을 정리해 두고, 요리하다가 바로 꺼내 쓸 수 있는 타이머로 만들었습니다.</p>
+    <p>달걀로 시작했지만 지금은 라면, 파스타, 만두, 감자·고구마·밤, 채소 데치기, 차 우리기까지 넓혀 왔습니다.</p>
 
-    <h2>이런 점을 신경 썼습니다</h2>
-    <table class="time-table stack">
-      <thead>
-        <tr><th>특징</th><th>이유</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>여러 타이머를 동시에</strong></td><td>주방에서는 한 번에 여러 가지를 하게 되기 때문입니다.</td></tr>
-        <tr><td><strong>화면 꺼짐 방지</strong></td><td>끓이는 동안 손이 젖어 화면을 다시 켜기 불편하기 때문입니다.</td></tr>
-        <tr><td><strong>새로고침해도 유지</strong></td><td>실수로 페이지를 옮겨도 타이머가 사라지지 않게 하려고 했습니다.</td></tr>
-      </tbody>
-    </table>
+    <h2>주방에서 쓰기 편하도록</h2>
+    <ul class="story-points">
+      <li><strong>손이 젖어 있으니까</strong>끓이는 동안 화면이 꺼지지 않게 했습니다. 지원하는 브라우저에서 동작합니다.</li>
+      <li><strong>한 번에 여러 가지를 하니까</strong>타이머를 여러 개 함께 돌릴 수 있게 했습니다.</li>
+      <li><strong>실수로 페이지를 옮길 수도 있으니까</strong>다시 돌아와도 타이머가 남아 있게 했습니다.</li>
+    </ul>
 
-    <h2>조리 시간 기준에 대해</h2>
-    <p>이 사이트의 조리 시간은 일반적으로 알려진 조리 기준을 바탕으로 정리한 것입니다. 재료의 크기, 불 세기, 냄비, 제품에 따라 달라지기 때문에 <strong>포장지에 표기가 있다면 포장지를 먼저 따르시길 권합니다.</strong> 시간만으로 안전한 익힘을 보장할 수는 없으므로, 필요한 요리는 직접 익은 정도를 확인해 주세요.</p>
-    <p class="note">기준 시간은 여러 요리·식품안전 자료를 대조해 정리한 것입니다. 앞으로도 계속 확인하고, 맞지 않는 부분은 고쳐 나가겠습니다.</p>
+    <h2>조리 시간에 대해</h2>
+    <p>여러 요리·식품안전 자료를 대조해 정리한 일반적인 기준입니다. 재료의 크기, 불 세기, 냄비, 제품에 따라 달라지니 <strong>포장지에 표기가 있다면 포장지를 먼저 따르시길 권합니다.</strong> 시간만으로 안전한 익힘을 보장할 수는 없으므로, 필요한 요리는 직접 익은 정도를 확인해 주세요.</p>
+    <p>시간을 어떻게 정했는지는 <a href="../guide/cooking-time-sources/">기준과 출처</a>에서 볼 수 있습니다. 앞으로도 계속 확인하고, 맞지 않는 부분은 고쳐 나가겠습니다.</p>
 
     <details>
       <summary><strong>운영 원칙 보기</strong></summary>
@@ -74,7 +63,7 @@
     <p>개인정보와 저작권 안내는 <a href="../privacy.html">개인정보처리방침</a>에서 볼 수 있습니다.</p>
 
     <h2>음식별 타이머 바로가기</h2>
-    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../egg/">🥚 계란</a></li><li><a href="../ramen/">🍜 라면</a></li><li><a href="../pasta/">🍝 파스타</a></li><li><a href="../dumpling/">🥟 만두</a></li><li><a href="../potato/">🥔 감자·고구마·밤</a></li><li><a href="../veggie/">🥦 채소 데치기</a></li><li><a href="../tea/">🍵 차 우리기</a></li><li><a href="../custom/">⏱️ 직접 설정</a></li></ul><a class="home-link" href="../">← 요리 타이머 홈</a></nav>
+    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../egg/">계란</a></li><li><a href="../ramen/">라면</a></li><li><a href="../pasta/">파스타</a></li><li><a href="../dumpling/">만두</a></li><li><a href="../potato/">감자·고구마·밤</a></li><li><a href="../veggie/">채소 데치기</a></li><li><a href="../tea/">차 우리기</a></li><li><a href="../custom/">직접 설정</a></li></ul><a class="home-link" href="../">← 요리 타이머 홈</a></nav>
   </article>
 
   <footer><p>© 2026 요리 타이머</p></footer>

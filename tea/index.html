@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>차 우리는 시간 타이머 | 녹차 2분 · 홍차 3분 | 요리 타이머</title>
   <meta name="description" content="차 우리는 시간을 타이머로 맞추세요. 녹차 2분, 홍차·우롱차 3분, 허브티 5분까지 무료로 사용할 수 있습니다.">
-  <meta name="theme-color" content="#3f9b4a">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://yoritimer.com/tea/">
   <link rel="icon" href="https://yoritimer.com/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" href="https://yoritimer.com/favicon.png" sizes="192x192">
@@ -69,30 +69,26 @@
   <script src="../js/ads.js" defer></script>
   <script>window.START_FOOD = "tea"; window.SITE_ROOT = "../";</script>
 </head>
-<body>
+<body class="home-page">
 <div class="container">
-  <header class="hero">
-    <h1>🍵 차 우리는 시간 타이머</h1>
-    <p>떫지 않고 향긋하게</p>
+  <header class="site-head">
+    <a class="brand" href="../"><span class="brand-mark"><img src="../logo.png" alt="" width="21" height="26"></span>요리 타이머</a>
+    <nav class="site-nav" aria-label="주 메뉴"><a href="../guide/">요리 가이드</a></nav>
   </header>
 
-  <nav class="tabs" id="tabNav" role="tablist" aria-label="음식 선택"></nav>
-
-  <section class="panel" id="panel" aria-live="polite"></section>
-
-  <section class="timer-section" id="timers">
-    <div class="timer-head">
-      <h2>진행 중인 타이머</h2>
-      <span class="wake-status" id="wakeStatus"></span>
-      <button type="button" class="link-btn" id="clearDone" hidden>완료된 타이머 지우기</button>
+  <!-- 음식 메뉴·타이머·팁은 app.js가 foods.js를 읽어 채움 -->
+  <main class="home">
+    <nav class="chips chips-row" id="chips" aria-label="음식 선택"></nav>
+    <div class="food-title">
+      <h1>차 우리는 시간 타이머</h1>
+      <p>떫지 않고 향긋하게</p>
     </div>
-    <div class="timer-list" id="timerList"></div>
-    <p class="empty" id="emptyNotice">조리법을 고르고 타이머를 시작하세요.</p>
-  </section>
+    <div class="work" id="work"></div>
+  </main>
 
   <div class="ad" data-ad="middle"></div>
 
-  <section class="guide food-tips" id="foodTips" hidden></section>
+  <section class="sec qa" id="foodTips" hidden></section>
 
   <article class="guide">
     <h2>차 우리는 시간, 이렇게 맞추세요</h2>
@@ -107,7 +103,7 @@
         <tr><td>유자차 · 레몬차</td><td>뜨거운 물</td><td>저어 녹인 뒤 2분</td></tr>
       </tbody>
     </table>
-    <p class="note">💡 잎차는 티백보다 조금 더 우러나야 해서, 타이머의 '잎차' 체크를 켜면 30초가 더해집니다.</p>
+    <p class="note">잎차는 티백보다 조금 더 우러나야 해서, 타이머의 '잎차' 체크를 켜면 30초가 더해집니다.</p>
     <h3>맛있게 우리는 팁 4가지</h3>
     <ul>
       <li><strong>물 양과 찻잎 양:</strong> 티백 1개에 물 200~250ml, 잎차는 찻잎 2~3g이 기준입니다. 제품마다 다르니 포장지에 적힌 분량이 있다면 따르세요.</li>
@@ -129,7 +125,7 @@
         <tr><td>진한데 쓰지는 않다</td><td>우린 뒤 뜨거운 물을 조금 더 붓기</td></tr>
       </tbody>
     </table>
-    <p class="note">💡 제품마다 권장 방법이 다릅니다. 포장지 안내가 있다면 그 기준으로 먼저 우린 뒤, 입맛에 맞게 조금씩 조절하세요.</p>
+    <p class="note">제품마다 권장 방법이 다릅니다. 포장지 안내가 있다면 그 기준으로 먼저 우린 뒤, 입맛에 맞게 조금씩 조절하세요.</p>
     <details>
       <summary><strong>재우림과 보관 알아보기</strong></summary>
       <h3>재우림(두 번째 우림)</h3>
@@ -152,7 +148,7 @@
   <article class="guide">
     <h2>함께 쓰면 좋은 타이머</h2>
     <p>차를 우리는 동안 계란을 삶거나 감자를 찌는 식으로 여러 타이머를 동시에 켤 수 있습니다. 화면이 꺼지지 않고, 다른 페이지로 이동하거나 새로고침해도 진행 중인 타이머는 유지됩니다.</p>
-    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../egg/">🥚 계란</a></li><li><a href="../ramen/">🍜 라면</a></li><li><a href="../pasta/">🍝 파스타</a></li><li><a href="../dumpling/">🥟 만두</a></li><li><a href="../potato/">🥔 감자·고구마·밤</a></li><li><a href="../veggie/">🥦 채소 데치기</a></li><li><a href="../custom/">⏱️ 직접 설정</a></li></ul><a class="home-link" href="../">← 요리 타이머 홈</a></nav>
+    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../egg/">계란</a></li><li><a href="../ramen/">라면</a></li><li><a href="../pasta/">파스타</a></li><li><a href="../dumpling/">만두</a></li><li><a href="../potato/">감자·고구마·밤</a></li><li><a href="../veggie/">채소 데치기</a></li><li><a href="../custom/">직접 설정</a></li></ul><a class="home-link" href="../">← 요리 타이머 홈</a></nav>
   </article>
 
   <footer>

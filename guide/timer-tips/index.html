@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
   <title>요리 타이머 활용법 | 여러 타이머·화면 꺼짐 방지 | 요리 타이머</title>
   <meta name="description" content="여러 타이머 동시 사용, 화면 꺼짐 방지, 뜸 알림 등 활용법을 정리했습니다.">
   <meta name="robots" content="index, follow">
@@ -30,12 +31,16 @@
     }
   </style>
 </head>
-<body>
+<body class="home-page">
 <div class="container">
-  <header class="hero">
-    <h1><img src="../../logo.png" alt="" width="30" height="37" style="vertical-align:middle;position:relative;top:-2px;margin-right:8px">요리 타이머</h1>
-    <p>요리 타이머 활용법</p>
+  <header class="site-head">
+    <a class="brand" href="../../"><span class="brand-mark"><img src="../../logo.png" alt="" width="21" height="26"></span>요리 타이머</a>
+    <nav class="site-nav" aria-label="주 메뉴"><a href="../" aria-current="true">요리 가이드</a></nav>
   </header>
+
+  <div class="page-title">
+    <h1>요리 타이머 활용법</h1>
+  </div>
 
   <article class="guide">
     <h2>요리 타이머만의 기능</h2>
@@ -46,10 +51,10 @@
         <tr><th>상황</th><th>이렇게 쓰세요</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>음식 여러 개를 동시에</strong></td><td>계란을 삶는 동안 라면 타이머를 추가로 시작할 수 있습니다. 진행 중인 타이머는 한 화면에 모여 보입니다.</td></tr>
+        <tr><td><strong>음식 여러 개를 동시에</strong></td><td>계란을 삶는 동안 라면 타이머를 추가로 시작할 수 있습니다. 진행 중인 타이머는 화면 아래에 함께 보입니다.</td></tr>
         <tr><td><strong>다른 음식 페이지로 이동</strong></td><td>페이지를 옮기거나 새로고침해도 진행 중인 타이머가 유지됩니다.</td></tr>
         <tr><td><strong>레시피에 없는 시간</strong></td><td>"직접 설정"에서 원하는 시간을 직접 입력합니다.</td></tr>
-        <tr><td><strong>끓는 동안 자리를 비울 때</strong></td><td>타이머가 진행되는 동안 "화면 꺼짐 방지 중"이 자동으로 표시됩니다. 소리 알림을 들으려면 폰 볼륨을 켜 두세요.</td></tr>
+        <tr><td><strong>끓는 동안 자리를 비울 때</strong></td><td>타이머가 진행되는 동안 화면이 자동으로 꺼지지 않게 합니다(지원하는 브라우저). 아래 막대의 "모두 보기"에서 "화면 꺼짐 방지 중" 표시를 확인할 수 있습니다. 소리 알림을 들으려면 폰 볼륨을 켜 두세요.</td></tr>
       </tbody>
     </table>
     <p class="note">타이머 정보는 이용자의 브라우저에만 저장되고 서버로 전송되지 않습니다. 같은 브라우저에서만 이어서 볼 수 있습니다.</p>
@@ -77,8 +82,14 @@
       </ul>
     </details>
 
+    <h2>다른 가이드도 읽어 보세요</h2>
+    <ul class="guide-cards">
+      <li><a href="../cooking-methods/"><strong>데치기·삶기·찌기 차이</strong><span>조리법에 따라 무엇이 달라지는지</span></a></li>
+      <li><a href="../cooking-time-factors/"><strong>조리 시간이 달라지는 이유</strong><span>같은 음식도 시간이 달라지는 까닭</span></a></li>
+    </ul>
+
     <h2>음식별 타이머 바로가기</h2>
-    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../../egg/">🥚 계란</a></li><li><a href="../../ramen/">🍜 라면</a></li><li><a href="../../pasta/">🍝 파스타</a></li><li><a href="../../dumpling/">🥟 만두</a></li><li><a href="../../potato/">🥔 감자·고구마·밤</a></li><li><a href="../../veggie/">🥦 채소 데치기</a></li><li><a href="../../tea/">🍵 차 우리기</a></li><li><a href="../../custom/">⏱️ 직접 설정</a></li></ul><a class="home-link" href="../../">← 요리 타이머 홈</a></nav>
+    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../../egg/">계란</a></li><li><a href="../../ramen/">라면</a></li><li><a href="../../pasta/">파스타</a></li><li><a href="../../dumpling/">만두</a></li><li><a href="../../potato/">감자·고구마·밤</a></li><li><a href="../../veggie/">채소 데치기</a></li><li><a href="../../tea/">차 우리기</a></li><li><a href="../../custom/">직접 설정</a></li></ul><a class="home-link" href="../../">← 요리 타이머 홈</a></nav>
   </article>
 
   <footer><p>© 2026 요리 타이머</p></footer>

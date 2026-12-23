@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>직접 설정 타이머 | 원하는 시간 입력 | 요리 타이머</title>
   <meta name="description" content="원하는 시간을 분·초로 직접 입력해 쓰는 무료 타이머. 여러 타이머를 동시에 돌리고 알림음으로 확인하세요.">
-  <meta name="theme-color" content="#3f9b4a">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://yoritimer.com/custom/">
   <link rel="icon" href="https://yoritimer.com/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" href="https://yoritimer.com/favicon.png" sizes="192x192">
@@ -60,30 +60,23 @@
   </script>
   <script src="../js/ads.js" defer></script>
   <script>window.START_FOOD = "custom"; window.SITE_ROOT = "../";</script>
-  <style>
-    .guide h3 { font-size: 1rem; }
-  </style>
 </head>
-<body>
+<body class="home-page">
 <div class="container">
-  <header class="hero">
-    <h1>⏱️ 직접 설정 타이머</h1>
-    <p>원하는 시간을 직접 입력해서 바로 시작하세요</p>
+  <header class="site-head">
+    <a class="brand" href="../"><span class="brand-mark"><img src="../logo.png" alt="" width="21" height="26"></span>요리 타이머</a>
+    <nav class="site-nav" aria-label="주 메뉴"><a href="../guide/">요리 가이드</a></nav>
   </header>
 
-  <nav class="tabs" id="tabNav" role="tablist" aria-label="음식 선택"></nav>
-
-  <section class="panel" id="panel" aria-live="polite"></section>
-
-  <section class="timer-section" id="timers">
-    <div class="timer-head">
-      <h2>진행 중인 타이머</h2>
-      <span class="wake-status" id="wakeStatus"></span>
-      <button type="button" class="link-btn" id="clearDone" hidden>완료된 타이머 지우기</button>
+  <!-- 음식 메뉴·타이머·팁은 app.js가 foods.js를 읽어 채움 -->
+  <main class="home">
+    <nav class="chips chips-row" id="chips" aria-label="음식 선택"></nav>
+    <div class="food-title">
+      <h1>직접 설정 타이머</h1>
+      <p>원하는 시간을 직접 입력해서 바로 시작하세요</p>
     </div>
-    <div class="timer-list" id="timerList"></div>
-    <p class="empty" id="emptyNotice">시간을 입력하고 타이머를 시작하세요. 여러 개를 동시에 돌릴 수 있어요.</p>
-  </section>
+    <div class="work" id="work"></div>
+  </main>
 
   <div class="ad" data-ad="middle"></div>
 
@@ -93,9 +86,9 @@
     <ul>
       <li><strong>1단계:</strong> 분과 초를 입력하거나 아래 시간 버튼을 누릅니다.</li>
       <li><strong>2단계:</strong> 필요하면 이름을 적습니다. 예: 밥 뜸 들이기, 고기 휴지, 반죽 쉬는 시간</li>
-      <li><strong>3단계:</strong> <strong>타이머 시작</strong>을 누르면 진행 중인 타이머에 추가됩니다.</li>
+      <li><strong>3단계:</strong> <strong>타이머 시작</strong>을 누르면 화면 아래에 남은 시간이 나타납니다.</li>
     </ul>
-    <p class="note">💡 계란, 라면 같은 음식별 타이머와 함께 여러 개를 동시에 돌릴 수 있습니다. 타이머가 도는 동안 화면이 꺼지지 않도록 자동으로 막아 주고(지원 브라우저), 새로고침해도 유지됩니다.</p>
+    <p class="note">계란, 라면 같은 음식별 타이머와 함께 여러 개를 동시에 돌릴 수 있습니다. 타이머가 도는 동안 화면이 꺼지지 않도록 자동으로 막아 주고(지원 브라우저), 새로고침해도 유지됩니다.</p>
   </article>
 
   <article class="guide">
@@ -120,7 +113,7 @@
         <tr><td>시간을 잘 모른다</td><td>짧게 잡고 확인 후 다시 시작</td></tr>
       </tbody>
     </table>
-    <p class="note">💡 재료 크기, 양, 불 세기, 조리 도구에 따라 실제 시간은 달라집니다. 타이머는 확인할 시점을 알려 주는 용도로 쓰세요.</p>
+    <p class="note">재료 크기, 양, 불 세기, 조리 도구에 따라 실제 시간은 달라집니다. 타이머는 확인할 시점을 알려 주는 용도로 쓰세요.</p>
     <details>
       <summary><strong>여러 타이머를 함께 쓰는 요령 보기</strong></summary>
       <ul>
@@ -128,26 +121,22 @@
         <li>오래 걸리는 것부터 먼저 시작하고, 짧은 것은 나중에 시작하면 관리하기 쉽습니다.</li>
         <li>같은 시간의 타이머가 둘 이상이면 이름으로 구분하세요.</li>
         <li>중간에 다른 페이지로 이동해도 진행 중인 타이머는 유지되니, 음식별 타이머와 함께 확인할 수 있습니다.</li>
-        <li>끝난 타이머는 "완료된 타이머 지우기"로 정리하면 화면이 깔끔해집니다.</li>
+        <li>끝난 타이머는 "알람 끄기"나 "확인"을 누르면 화면에서 사라집니다.</li>
       </ul>
     </details>
   </article>
 
-  <article class="guide">
+  <section class="sec qa">
     <h2>자주 묻는 질문</h2>
-    <h3>타이머를 여러 개 동시에 돌릴 수 있나요?</h3>
-    <p>네, 여러 개를 동시에 돌릴 수 있습니다. 이름을 적어 두면 어떤 타이머인지 구분하기 쉽고, 음식별 타이머와도 함께 쓸 수 있습니다.</p>
-    <h3>새로고침하거나 다른 페이지로 이동하면 타이머가 사라지나요?</h3>
-    <p>사라지지 않습니다. 진행 중인 타이머는 같은 기기, 같은 브라우저에서 이 사이트의 모든 페이지에 함께 유지되어, 음식별 타이머 페이지로 이동해도 계속 확인할 수 있습니다.</p>
-    <h3>타이머가 도는 동안 화면이 꺼지지 않나요?</h3>
-    <p>지원하는 브라우저에서는 타이머가 도는 동안 화면이 꺼지지 않도록 자동으로 막아 줍니다. 지원하지 않는 브라우저에서는 화면이 꺼질 수 있으니 기기의 화면 자동 꺼짐 시간을 확인해 주세요.</p>
-    <h3>타이머가 끝나면 어떻게 알려 주나요?</h3>
-    <p>알림음으로 알려 줍니다. 기기가 무음이나 소리 끔 상태가 아닌지 미리 확인해 주세요.</p>
-  </article>
+    <details open><summary>타이머를 여러 개 동시에 돌릴 수 있나요?</summary><p>네, 여러 개를 동시에 돌릴 수 있습니다. 이름을 적어 두면 어떤 타이머인지 구분하기 쉽고, 음식별 타이머와도 함께 쓸 수 있습니다.</p></details>
+    <details><summary>새로고침하거나 다른 페이지로 이동하면 타이머가 사라지나요?</summary><p>사라지지 않습니다. 진행 중인 타이머는 같은 기기, 같은 브라우저에서 이 사이트의 모든 페이지에 함께 유지되어, 음식별 타이머 페이지로 이동해도 계속 확인할 수 있습니다.</p></details>
+    <details><summary>타이머가 도는 동안 화면이 꺼지지 않나요?</summary><p>지원하는 브라우저에서는 타이머가 도는 동안 화면이 꺼지지 않도록 자동으로 막아 줍니다. 지원하지 않는 브라우저에서는 화면이 꺼질 수 있으니 기기의 화면 자동 꺼짐 시간을 확인해 주세요.</p></details>
+    <details><summary>타이머가 끝나면 어떻게 알려 주나요?</summary><p>알림음으로 알려 줍니다. 기기가 무음이나 소리 끔 상태가 아닌지 미리 확인해 주세요.</p></details>
+  </section>
 
   <article class="guide">
     <h2>음식별 타이머 바로가기</h2>
-    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../egg/">🥚 계란</a></li><li><a href="../ramen/">🍜 라면</a></li><li><a href="../pasta/">🍝 파스타</a></li><li><a href="../dumpling/">🥟 만두</a></li><li><a href="../potato/">🥔 감자·고구마·밤</a></li><li><a href="../veggie/">🥦 채소 데치기</a></li><li><a href="../tea/">🍵 차 우리기</a></li></ul><a class="home-link" href="../">← 요리 타이머 홈</a></nav>
+    <nav class="quick-links" aria-label="음식별 타이머 바로가기"><ul><li><a href="../egg/">계란</a></li><li><a href="../ramen/">라면</a></li><li><a href="../pasta/">파스타</a></li><li><a href="../dumpling/">만두</a></li><li><a href="../potato/">감자·고구마·밤</a></li><li><a href="../veggie/">채소 데치기</a></li><li><a href="../tea/">차 우리기</a></li></ul><a class="home-link" href="../">← 요리 타이머 홈</a></nav>
   </article>
 
   <footer>
