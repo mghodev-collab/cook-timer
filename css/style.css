@@ -608,46 +608,72 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 
 /* 진행 중 타이머: 화면 아래에 붙는 막대와 펼친 목록 (app.js buildDock) */
 .dock-shade { position: fixed; inset: 0; z-index: 60; background: rgba(20,24,20,.4); }
-.dock { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-width: 600px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); border-radius: 20px 20px 0 0; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(31,36,32,.07), 0 -8px 30px rgba(31,36,32,.13); overflow: hidden; }
+.dock { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-width: 600px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); border-radius: 20px 20px 0 0; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(31,36,32,.07), 0 -8px 30px rgba(31,36,32,.13); overflow: hidden; -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: transform .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
 .has-dock { padding-bottom: var(--dock, 90px); }
 .has-dock .to-top { bottom: calc(var(--dock, 90px) + 14px); }
 .dock .pill { min-height: 56px; padding: 0 15px; border-radius: 14px; background: var(--fill); font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.dock .pill.resume { background: var(--tint); color: var(--green-dark); }
 .dock .pill:disabled { opacity: .4; cursor: default; }
 .dock-time { flex: none; font-size: 1.75rem; line-height: 1.1; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .dock .paused .dock-time { color: #6d776e; }
 .dock .done .dock-time { color: var(--red); }
-.dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 18px 14px; }
+.dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 18px 14px; }
 .dock .dock-open { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0; background: none; text-align: left; }
+/* 타이머가 하나일 때: 위로 펼칠 수 있다는 화살표 */
+.dock-open.solo::before, .dock-open.solo::after { content: ""; position: absolute; top: 7px; left: 50%; width: 16px; height: 4px; border-radius: 2px; background: #7c877a; }
+.dock-open.solo::before { margin-left: -15px; transform: rotate(-14deg); }
+.dock-open.solo::after { margin-left: -1px; transform: rotate(14deg); }
+.dock.ringing .solo::before, .dock.ringing .solo::after { background: #fff; }
 .dock-name { min-width: 0; font-size: .95rem; font-weight: 700; line-height: 1.35; }
 .dock-name span, .dock-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dock small { display: block; color: var(--sub); font-size: .84rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .dock small:empty { display: none; }
 .dock .resting small { color: var(--red); font-weight: 700; }
-.dock .dock-rest { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; margin: -10px 0 -4px; padding: 0 4px 0 0; border-bottom: 1px solid var(--hair); background: none; text-align: left; font-size: .92rem; }
+.dock .dock-rest { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; margin: -16px 0 4px; padding: 0 4px 0 0; border-bottom: 1px solid var(--hair); background: none; text-align: left; font-size: .92rem; }
 .dock-next { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sub); font-variant-numeric: tabular-nums; }
 .dock-next b { color: var(--ink); }
+.dock-turn { margin-right: 2px; color: var(--green-dark); font-weight: 700; }
+.dock-turn:empty { display: none; }
+.dock.ringing .dock-turn { color: #fff; }
 .dock-all { flex: none; display: inline-flex; align-items: center; color: var(--green); font-weight: 700; }
 .dock-all::after { content: ""; width: 7px; height: 7px; margin: 4px 2px 0 8px; border-left: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
 .dock.ringing { background: var(--red); color: #fff; }
 .dock.ringing .dock-open { flex: 1 0 100%; }
+/* 울릴 때는 "완료"보다 무엇이 끝났는지를 크게 */
+.dock.ringing .dock-bar .dock-open .dock-time { display: none; }
+.dock.ringing .dock-name { font-size: 1.35rem; font-weight: 800; }
+.dock.ringing .dock-name small { font-size: .95rem; }
 .dock.ringing .pill { flex: 1; min-height: 64px; font-size: 1.12rem; background: #a3262b; color: #fff; }
 .dock.ringing .pill.main { flex: 2; background: #fff; color: var(--ink); }
 .dock.ringing .dock-rest { border-color: rgba(255,255,255,.3); }
 .dock.ringing .dock-next, .dock.ringing b, .dock.ringing .dock-all, .dock.ringing small { color: #fff !important; }
 .dock-sheet { max-height: 76vh; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 14px; }
-.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 10px 0 4px; background: #fff; font-size: 1.1rem; }
-.sheet-head small { display: inline; margin-left: 8px; }
-.dock .sheet-close, .dock .sheet-del, .dock .sheet-clear { min-height: 44px; padding: 0 2px 0 14px; background: none; color: var(--sub); font-size: .93rem; font-weight: 500; }
-.dock .sheet-del { flex: none; color: var(--red); }
+.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 78px; padding: 30px 0 4px; background: #fff; font-size: 1.1rem; touch-action: none; }
+/* 아래 화살표 모양 손잡이 */
+.dock .sheet-grip { position: absolute; top: 0; left: 50%; width: 140px; height: 32px; margin-left: -70px; padding: 0; background: none; cursor: default; }
+.sheet-grip::before, .sheet-grip::after { content: ""; position: absolute; top: 11px; left: 50%; width: 22px; height: 5px; border-radius: 3px; background: #7c877a; }
+.sheet-grip::before { margin-left: -20px; transform: rotate(14deg); }
+@media (hover: hover) { .sheet-grip:hover::before, .sheet-grip:hover::after { background: var(--green); } }
+.sheet-grip::after { margin-left: -2px; transform: rotate(-14deg); }
+.sheet-head strong { min-width: 0; line-height: 1.3; }
+.dock .sheet-sort, .dock .sheet-del, .dock .sheet-clear { min-height: 44px; padding: 0 2px 0 14px; background: none; color: var(--sub); font-size: .93rem; font-weight: 500; }
+.dock .sheet-head button, .dock .sheet-del, .dock .sheet-undo { flex: none; }
+.dock .sheet-sort { padding: 0 14px; border-radius: 12px; background: var(--fill); color: var(--ink); font-weight: 700; }
 .dock .sheet-clear { display: block; margin: 0 auto; padding: 0 14px; }
-.sheet-item { padding: 12px 0 18px; border-top: 1px solid var(--hair); }
+.sheet-item { padding: 8px 0 14px; border-top: 1px solid var(--hair); }
 .sheet-head + .sheet-item { border-top: 0; }
 .sheet-top { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; }
 .sheet-name { flex: 1; min-width: 0; font-size: .95rem; font-weight: 500; line-height: 1.35; }
 .sheet-ctl { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
-.dock .sheet-ctl .main { background: var(--tint); color: var(--green-dark); }
+.dock .sheet-ctl .pill { min-height: 48px; }
+.dock .first .dock-time, .dock .first:not(.resting) small { color: var(--green-dark); }
+.dock .first small { font-weight: 700; }
+.sheet-gone { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--sub); font-size: .95rem; }
+.dock .sheet-undo { min-height: 48px; padding: 0 2px 0 14px; background: none; color: var(--green-dark); font-size: .95rem; font-weight: 700; }
 .dock .done .sheet-ctl .main { background: var(--red); color: #fff; }
 .home :focus-visible, .sec :focus-visible, .dock :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.dock .sheet-grip:focus-visible { outline-offset: -4px; }
 .dock.ringing :focus-visible { outline-color: #fff; outline-offset: -4px; }
 .dock.ringing .main:focus-visible { outline-color: var(--ink); }
 
@@ -673,6 +699,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .dock .pill { padding: 0 10px; font-size: .93rem; }
   .dock-time { font-size: 1.45rem; }
   .dock-name { font-size: .87rem; }
+  .dock-bar .dock-name small { white-space: normal; line-height: 1.25; }
 }
 @media (min-width: 560px) {
   .home { padding-top: 16px; }

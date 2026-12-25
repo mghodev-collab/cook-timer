@@ -67,8 +67,29 @@
   // ───────── state ─────────
   // timer: { id, food, title, total, endAt|null, remaining (when paused), done, ack }
   var timers = [];
-  try { timers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { timers = []; }
-  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(timers)); } catch (e) {} }
+  var lastRaw = null;  // 이 탭이 마지막으로 읽거나 쓴 저장 내용
+  var restHeard = {};  // 이 탭에서 뜸 알림이 이미 지나간 타이머
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(timers)); } catch (e) {}
+    try { lastRaw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  }
+  // 다른 탭에서 바뀐 타이머를 가져옴. 바꾸기 전에 항상 먼저 불러야 다른 탭의 타이머를 덮어쓰지 않음
+  function sync() {
+    var raw, saved, mine = {};
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === lastRaw) return;
+      saved = JSON.parse(raw) || [];
+    } catch (e) { return; }
+    lastRaw = raw;
+    timers.forEach(function (t) { mine[t.id] = t; });
+    timers = saved.map(function (t) {
+      if (mine[t.id]) return Object.assign(mine[t.id], t); // 버튼에 연결된 타이머를 그대로 유지
+      if (t.restDone) restHeard[t.id] = true;
+      return t;
+    });
+    syncCards();
+  }
   function remainingOf(t) { return t.endAt ? (t.endAt - Date.now()) / 1000 : t.remaining; }
 
   // ───────── tabs & options ─────────
@@ -248,14 +269,17 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   var cards = {}; // id -> {root, time, bar, pauseBtn}
   var dock = null;  // 화면 아래 막대 (#timerList가 없는 페이지)
 
+  var added = null; // 이 탭에서 방금 켠 타이머 { id, until }: 막대에 이름이 안 보일 때 잠깐 알려 줌
   function addTimer(food, title, sec, rest) {
     unlockAudio();
     askNotify();
+    sync();
     timers.unshift({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       food: food, title: title, total: sec,
       endAt: Date.now() + sec * 1000, remaining: sec, done: false, ack: false, rest: rest || 0, restDone: false
     });
+    added = { id: timers[0].id, until: Date.now() + 3000 };
     save();
     syncCards();
     tick();
@@ -264,11 +288,13 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   }
 
   function removeTimer(id) {
+    sync();
     timers = timers.filter(function (t) { return t.id !== id; });
     save(); syncCards(); tick();
   }
 
   function togglePause(t) {
+    sync();
     if (t.done) return;
     if (t.endAt) { t.remaining = remainingOf(t); t.endAt = null; }
     else { t.endAt = Date.now() + t.remaining * 1000; }
@@ -276,6 +302,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   }
 
   function addTime(t, s) {
+    sync();
     if (t.done) { t.done = false; t.ack = false; t.endAt = Date.now() + s * 1000; t.total = s; t.rest = 0; }
     else if (t.endAt) t.endAt += s * 1000;
     else t.remaining += s;
@@ -325,13 +352,16 @@ if (sec <= 0) { $("#cMin").focus(); return; }
 
   var lastBeep = 0;
   function tick() {
+    sync();
     var now = Date.now(), ringing = false, running = 0, soonest = null, changed = false, restRing = false;
     timers.forEach(function (t) {
       var c = cards[t.id];
       var rem = remainingOf(t);
-       if (!t.done && t.rest > 0 && !t.restDone && t.endAt && rem <= t.rest) {
-        t.restDone = true; changed = true;
-        if (rem > 0 && t.rest - rem <= 30) { restRing = true; notifyRest(t); }
+      if (!t.done && t.rest > 0 && !restHeard[t.id] && t.endAt && rem <= t.rest) {
+        var first = !t.restDone; // 소리는 탭마다, 저장과 알림창은 먼저 안 탭에서만
+        restHeard[t.id] = true;
+        if (first) { t.restDone = true; changed = true; }
+        if (rem > 0 && t.rest - rem <= 30) { restRing = true; if (first) notifyRest(t); }
       }
       if (!t.done && rem <= 0) {
         t.done = true; t.endedAt = t.endAt; t.endAt = null; t.remaining = 0; t.doneAt = now; changed = true;
@@ -375,6 +405,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
 
   var clearDone = $("#clearDone") || el("button");
   clearDone.addEventListener("click", function () {
+    sync();
     timers = timers.filter(function (t) { return !t.done; });
     save(); syncCards(); tick();
   });
@@ -455,10 +486,15 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       nav.appendChild(a);
     });
     var chips = nav.querySelectorAll("a"), go = $("#go");
-    var food, opt, on;
+    var food, opt, on, descEl;
     var minIn, secIn, nameIn, presetBtns = []; // 직접 설정 페이지에서만 사용
 
     function skipped(m) { return (opt.skip || []).indexOf(m.id) !== -1; }
+    // 켜진 보정에 전용 문구가 있으면 그것을 씀 (컵라면)
+    function swap(key) {
+      var m = (food.modifiers || []).filter(function (m) { return m[key] && on[m.id] && !skipped(m); })[0];
+      return m ? m[key] : "";
+    }
     function compute() {
       if (minIn) return { sec: num(minIn, 180) * 60 + num(secIn, 59), rest: 0 };
       var sec = opt.seconds;
@@ -471,7 +507,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       $("#dialSub").textContent = c.rest ? "조리 " + human(c.sec) + " + 뜸 " + human(c.rest)
         : diff ? human(opt.seconds) + (diff > 0 ? " + " : " − ") + human(Math.abs(diff))
         : food.title;
-      $("#workHint").textContent = c.rest ? "불을 끌 때 한 번, 뜸까지 끝나면 다시 알려 드려요." : food.hint || "";
+      $("#workHint").textContent = c.rest ? "불을 끌 때 한 번, 뜸까지 끝나면 다시 알려 드려요." : swap("hint") || food.hint || "";
     }
     // 직접 설정 페이지: 시간 입력, 자주 쓰는 시간, 이름
     function num(input, max) { return Math.min(max, Math.max(0, parseInt(input.value, 10) || 0)); }
@@ -516,7 +552,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       food.options.forEach(function (o) {
         var b = button("", null, function () { opt = o; drawOptions(true); });
         var name = el("span", "opt-name", o.label);
-        if (o === opt && o.desc) name.appendChild(el("small", null, o.desc));
+        if (o === opt && o.desc) { descEl = el("small", null, swap("desc") || o.desc); name.appendChild(descEl); }
         b.appendChild(name);
         b.appendChild(el("span", "opt-time", human(o.seconds + (o.rest || 0))));
         b.setAttribute("aria-pressed", o === opt ? "true" : "false");
@@ -528,7 +564,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         var lab = el("label", "mod"), text = el("span", null, m.label), input = el("input");
         text.appendChild(el("small", null, (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds))));
         input.type = "checkbox"; input.autocomplete = "off"; input.checked = on[m.id];
-        input.addEventListener("change", function () { on[m.id] = input.checked; refresh(); });
+        input.addEventListener("change", function () { on[m.id] = input.checked; if (descEl) descEl.textContent = swap("desc") || opt.desc; refresh(); });
         lab.appendChild(text); lab.appendChild(input);
         mods.appendChild(lab);
       });
@@ -554,7 +590,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       var custom = page === CUSTOM_ID;
       food = custom ? { id: CUSTOM_ID } : findFood(id) || FOODS[0];
       if (!custom) {
-        opt = food.options[0];
+        opt = food.options.filter(function (o) { return o.default; })[0] || food.options[0]; // 기본 선택 표시가 없으면 첫 번째
         on = {};
         (food.modifiers || []).forEach(function (m) { on[m.id] = !!m.default; });
       }
@@ -608,6 +644,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     root.appendChild(sheet); root.appendChild(bar);
     document.body.appendChild(shade); document.body.appendChild(root);
     var opened = false, drawn = null, order = [];
+    var rows = []; // 펼친 목록의 줄: 타이머, 또는 방금 지운 자리 { gone: 타이머, undo, at, until, height }
 
     function rank(t) { var r = remainingOf(t); return t.done ? -1 : t.endAt ? r : 1e6 + r; }
     function shortName(t) {
@@ -629,75 +666,168 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     }
     function live(node, t, fn) { node._live = function () { var s = fn(t); if (node.textContent !== s) node.textContent = s; }; node.classList.add("live"); node._live(); return node; }
     function open(v) {
+      if (v) held = null;
+      opened = false; sort(); rows = order.slice(); // 목록을 열 때의 순서를 정한 뒤 고정
       opened = v; draw();
       var f = v ? sheet.querySelector("button") : bar.querySelector("button");
       if (f) f.focus({ preventScroll: true });
     }
-    function stopBtn(t) { return button("pill main", t.ack ? "확인" : "알람 끄기", function () { removeTimer(t.id); }, "main" + t.id); }
-    function pauseBtn(t, cls) { return button(cls, t.endAt ? "일시정지" : "계속", function () { togglePause(t); }, "main" + t.id); }
+    // 목록이 아래에서 올라오고 아래로 내려가게 보여 줌 (끌어내릴 수 있다는 표시)
+    var closing = false;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function move(node, from, to, ms, ease) { if (!still && node.animate) return node.animate([from, to], { duration: ms, easing: ease || "ease-out", fill: "forwards" }); }
+    // speed: 끌다가 놓은 순간의 손가락 속도(px/ms). 있으면 그 속도로 이어서 내려감 (이 곡선은 처음 속도가 평균의 2배)
+    function slide(v, speed, dy) {
+      var down = { transform: "translateY(100%)" }, flat = { transform: "translateY(0)" };
+      if (closing) return;
+      function stop(a) { if (a) setTimeout(function () { a.cancel(); }, 260); }
+      if (v) {
+        open(true);
+        stop(move(root, down, flat, 240)); stop(move(shade, { opacity: 0 }, { opacity: 1 }, 240));
+        return;
+      }
+      closing = true;
+      var ms = 180, ease;
+      if (speed !== undefined) {
+        ms = Math.round(Math.min(400, Math.max(120, 2 * (root.offsetHeight - dy) / Math.max(speed, .01))));
+        ease = "cubic-bezier(.33,.67,.67,1)";
+      }
+      var a = move(root, { transform: root.style.transform || "translateY(0)" }, down, ms, ease);
+      var b = move(shade, { opacity: shade.style.opacity || 1 }, { opacity: 0 }, ms, ease);
+      setTimeout(function () {
+        closing = false;
+        root.style.transition = "none"; root.style.transform = shade.style.opacity = "";
+        open(false);
+        if (a) a.cancel();
+        if (b) b.cancel();
+        stop(move(root, down, flat, 160));
+        setTimeout(function () { root.style.transition = ""; }, 0);
+      }, a ? ms : 0);
+    }
+    function stopBtn(t, remove) { return button("pill main", t.ack ? "확인" : "알람 끄기", function (e) { if (remove) remove(t, e); else removeTimer(t.id); }, "main" + t.id); }
+    function pauseBtn(t) { return button("pill main" + (t.endAt ? "" : " resume"), t.endAt ? "일시정지" : "계속", function () { togglePause(t); }, "main" + t.id); }
 
     // 그려진 모양이 바뀌어야 할 때만 다시 그림 (숫자는 매번 갱신)
     function state() {
-      return opened + "|" + !!wakeLock + "|" + order.map(function (t) {
+      var first = soonest();
+      return opened + "|" + (opened || !fresh() ? "" : added.id) + "|" + !!wakeLock + "|" + (opened && mixed()) + "|" + (first ? first.id : "") + "|" + (opened ? rows : order).map(function (t) {
+        if (t.gone) return "x" + t.gone.id;
         return t.id + (t.done ? (t.ack ? "a" : "d") : t.endAt ? "r" : "p") + (remainingOf(t) <= 30 ? "s" : "") + (t.restDone ? "h" : "");
       }).join();
     }
-    function sort() { order = timers.slice().sort(function (a, b) { return rank(a) - rank(b); }); }
+    // 방금 켰는데 막대의 두 줄에 안 나오는 타이머 (셋째 이후)
+    function fresh() {
+      if (!added || Date.now() >= added.until) return null;
+      return order.slice(2).filter(function (t) { return t.id === added.id && !t.done; })[0] || null;
+    }
+    // 가장 먼저 끝날 타이머 (2개 이상일 때만 표시)
+    function soonest() {
+      if (order.length < 2) return null;
+      return order.filter(function (t) { return !t.done && t.endAt; }).sort(function (a, b) { return rank(a) - rank(b); })[0] || null;
+    }
+    // 끝나는 순서와 다르게 놓여 있을 때만 "시간순" 버튼이 보임
+    function mixed() { return order.some(function (t, i) { return i && rank(order[i - 1]) > rank(t); }); }
+    // 목록에서 지우면 그 자리를 5초 동안 남겨 둠 (아래 줄이 올라와 잘못 눌리지 않게, 되돌릴 수 있게)
+    function removeRow(t, e) {
+      var i = rows.indexOf(t), now = Date.now();
+      if (i >= 0) rows[i] = { gone: t, undo: !t.done, at: now, until: now + 5000, height: e.currentTarget.closest(".sheet-item").offsetHeight };
+      removeTimer(t.id);
+    }
+    function restore(r) {
+      if (Date.now() - r.at < 600) return; // 삭제를 두 번 누른 것은 되돌리기로 보지 않음
+      sync();
+      rows[rows.indexOf(r)] = r.gone;
+      timers.push(r.gone);
+      save(); tick();
+    }
+    // 누르는 중에 다른 타이머가 그 자리로 올라오지 않게 함: 펼친 목록은 열 때의 순서 그대로, 막대는 누른 뒤 5초 동안 그대로
+    var held = null; // 막대에서 방금 누른 타이머 { id, until }
+    function hold(t) { held = { id: t.id, until: Date.now() + 5000 }; }
+    function sort() {
+      order = timers.slice().sort(function (a, b) { return rank(a) - rank(b); });
+      if (opened) {
+        rows = rows.filter(function (r) { return r.gone ? Date.now() < r.until : order.indexOf(r) >= 0; });
+        rows = rows.concat(order.filter(function (t) { return rows.indexOf(t) < 0; }));
+        order = rows.filter(function (r) { return !r.gone; });
+      } else if (held && order.length && !order[0].done) { // 끝난 타이머는 기다리지 않고 바로 보여 줌
+        var t = order.filter(function (t) { return t.id === held.id; })[0];
+        if (t && Date.now() < held.until) { order.splice(order.indexOf(t), 1); order.unshift(t); }
+      }
+    }
 
     function draw() {
       sort();
-      if (!order.length) opened = false;
+      var empty = !order.length && !(opened && rows.length);
+      if (empty) opened = false;
       drawn = state();
       var act = document.activeElement, key = act && root.contains(act) ? act.dataset.key : null;
       sheet.textContent = ""; bar.textContent = "";
-      root.hidden = !order.length;
+      root.hidden = empty;
       shade.hidden = sheet.hidden = !opened;
       bar.hidden = opened;
-      document.body.classList.toggle("has-dock", !!order.length);
-      if (!order.length) { root.classList.remove("ringing"); return; }
+      document.body.classList.toggle("has-dock", !empty);
+      if (empty) { root.classList.remove("ringing"); return; }
       root.classList.toggle("ringing", !opened && order[0].done && !order[0].ack);
       if (opened) drawSheet(); else drawBar();
       if (!opened) document.body.style.setProperty("--dock", root.offsetHeight + "px");
       if (key) { var again = root.querySelector('[data-key="' + key + '"]'); if (again) again.focus({ preventScroll: true }); }
     }
+    // 막대의 버튼이 막 바뀐 순간에 눌린 것은 무시 (알람 끄기를 두 번 누르거나, 누르려는 순간 다른 알람이 울릴 때)
+    var guard = 0, rang = null;
+    bar.addEventListener("click", function (e) { if (Date.now() < guard) { e.stopPropagation(); e.preventDefault(); } }, true);
     function drawBar() {
-      var t = order[0], next = order[1];
+      var t = order[0], next = order[1], news = fresh(), ringing = t.done && !t.ack;
+      if (ringing && rang !== t.id) { rang = t.id; guard = Math.max(guard, Date.now() + 500); }
       if (next) {
-        var rest = button("dock-rest", null, function () { open(true); }, "rest"), ls = el("span", "dock-next");
-        ls.appendChild(document.createTextNode(shortName(next) + " "));
-        ls.appendChild(live(el("b"), next, timeText));
-        if (order.length > 2) ls.appendChild(document.createTextNode(" 외 " + (order.length - 2) + "개"));
+        var rest = button("dock-rest", null, function () { slide(true); }, "rest"), ls = el("span", "dock-next");
+        // 순서 표시: 끝났거나 멈춘 것은 시간 자리에 "완료"·"멈춤"이 나오므로 붙이지 않음
+        ls.appendChild(live(el("span", "dock-turn"), news || next, function (n) { return news ? "추가됨" : n.done || !n.endAt ? "" : rank(t) > rank(n) ? "먼저 끝남" : "다음"; }));
+        ls.appendChild(document.createTextNode(" " + shortName(news || next) + " "));
+        ls.appendChild(live(el("b"), news || next, function (t) { return (t.done || t.endAt ? "" : "멈춤 ") + timeText(t); }));
+        if (order.length > 2 && !news) ls.appendChild(document.createTextNode(" 외 " + (order.length - 2) + "개"));
         rest.appendChild(ls); rest.appendChild(el("span", "dock-all", "모두 보기"));
         bar.appendChild(rest);
       }
-      var main = button("dock-open" + (t.done || t.endAt ? "" : " paused") + (t.done ? " done" : t.restDone && t.rest ? " resting" : ""), null, function () { open(true); }, "open");
+      var main = button("dock-open" + (next ? "" : " solo") + (t.done || t.endAt ? "" : " paused") + (t.done ? " done" : t.restDone && t.rest ? " resting" : ""), null, function () { slide(true); }, "open");
       main.setAttribute("aria-haspopup", "dialog");
       var name = el("span", "dock-name");
-      name.appendChild(el("span", null, shortName(t)));
-      name.appendChild(live(el("small"), t, function (t) { return phase(t, true) || (next ? "먼저 끝남" : "눌러서 조절"); }));
+      name.appendChild(el("span", null, ringing ? plain(t.title) : shortName(t)));
+      name.appendChild(live(el("small"), t, function (t) { return phase(t, true) || (next && rank(t) <= rank(next) ? "먼저 끝남" : "눌러서 조절"); }));
       main.appendChild(live(el("b", "dock-time"), t, timeText));
       main.appendChild(name);
       bar.appendChild(main);
-      bar.appendChild(t.done ? stopBtn(t) : pauseBtn(t, "pill"));
-      bar.appendChild(button("pill", "+30초", function () { addTime(t, 30); }, "plus" + t.id));
+      bar.appendChild(t.done ? stopBtn(t, function () { guard = Date.now() + 700; removeTimer(t.id); }) : button("pill" + (t.endAt ? "" : " resume"), t.endAt ? "일시정지" : "계속", function () { hold(t); togglePause(t); }, "main" + t.id));
+      bar.appendChild(button("pill", "+30초", function () { hold(t); addTime(t, 30); }, "plus" + t.id));
     }
     function drawSheet() {
       var head = el("div", "sheet-head"), title = el("strong", null, "타이머 " + order.length + "개");
       if (wakeLock) title.appendChild(el("small", null, "화면 꺼짐 방지 중"));
+      var grip = button("sheet-grip", null, function () { slide(false); }, "close"); // 아래 화살표: 누르거나 끌어서 접음
+      grip.setAttribute("aria-label", "타이머 목록 접기");
+      head.appendChild(grip);
       head.appendChild(title);
-      head.appendChild(button("sheet-close", "접기", function () { open(false); }, "close"));
+      if (mixed()) head.appendChild(button("sheet-sort", "시간순", function () { open(true); }, "sort"));
       sheet.appendChild(head);
-      order.forEach(function (t) {
-        var item = el("div", "sheet-item" + (t.done ? " done" : !t.endAt ? " paused" : t.restDone && t.rest ? " resting" : ""));
+      var first = soonest();
+      rows.forEach(function (t) {
+        if (t.gone) {
+          var gap = el("div", "sheet-item sheet-gone");
+          gap.style.height = t.height + "px";
+          gap.appendChild(el("span", null, shortName(t.gone) + (t.undo ? " 삭제했어요" : " 알람을 껐어요")));
+          if (t.undo) gap.appendChild(button("sheet-undo", "되돌리기", function () { restore(t); }, "del" + t.gone.id));
+          sheet.appendChild(gap);
+          return;
+        }
+        var item = el("div", "sheet-item" + (t === first ? " first" : "") + (t.done ? " done" : !t.endAt ? " paused" : t.restDone && t.rest ? " resting" : ""));
         var top = el("div", "sheet-top"), name = el("span", "sheet-name", plain(t.title)), ctl = el("div", "sheet-ctl");
-        name.appendChild(live(el("small"), t, function (t) { return phase(t); }));
+        name.appendChild(live(el("small"), t, function (t) { return phase(t) || (t === first ? "먼저 끝남" : ""); }));
         top.appendChild(live(el("b", "dock-time"), t, timeText));
         top.appendChild(name);
-        top.appendChild(button("sheet-del", "삭제", function () { removeTimer(t.id); }, "del" + t.id));
+        top.appendChild(button("sheet-del", "삭제", function (e) { removeRow(t, e); }, "del" + t.id));
         var minus = button("pill", "−30초", function () { addTime(t, -30); }, "minus" + t.id);
         minus.disabled = t.done || remainingOf(t) <= 30;
         ctl.appendChild(minus);
-        ctl.appendChild(t.done ? stopBtn(t) : pauseBtn(t, "pill main"));
+        ctl.appendChild(t.done ? stopBtn(t, removeRow) : pauseBtn(t));
         ctl.appendChild(button("pill", "+30초", function () { addTime(t, 30); }, "plus" + t.id));
         item.appendChild(top); item.appendChild(ctl);
         sheet.appendChild(item);
@@ -708,13 +838,65 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       }, "clear"));
     }
 
-    shade.addEventListener("click", function () { open(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && opened) open(false); });
+    // 아래로 끌어 접기: 윗줄은 언제나, 목록은 맨 위까지 올라와 있을 때만
+    var drag = null;
+    function dragStart(y, byPointer) { if (!closing) drag = { y: y, dy: 0, at: Date.now(), on: false, byPointer: byPointer, path: [[Date.now(), y]] }; }
+    function dragMove(y) {
+      var dy = y - drag.y, now = Date.now();
+      drag.path = drag.path.filter(function (p) { return now - p[0] < 100; }).concat([[now, y]]);
+      if (!drag.on) {
+        if (dy < -8) { drag = null; return; } // 위로 미는 것은 화면 내리기
+        if (dy < 8) return;
+        drag.on = true; root.style.transition = "none";
+      }
+      drag.dy = Math.max(0, dy);
+      root.style.transform = "translateY(" + drag.dy + "px)";
+      shade.style.opacity = Math.max(0, 1 - drag.dy / root.offsetHeight);
+    }
+    function dragEnd(cancelled) {
+      var d = drag;
+      drag = null;
+      if (!d || !d.on) return;
+      if (!cancelled && (d.dy > 90 || (d.dy > 30 && d.dy / (Date.now() - d.at) > .5))) {
+        var p = d.path.filter(function (p) { return Date.now() - p[0] < 100; }), last = p[p.length - 1];
+        slide(false, p.length > 1 ? (last[1] - p[0][1]) / Math.max(1, Date.now() - p[0][0]) : 0, d.dy);
+        return;
+      }
+      root.style.transition = root.style.transform = shade.style.opacity = "";
+    }
+    sheet.addEventListener("pointerdown", function (e) {
+      if (e.button === 0 && e.target.closest(".sheet-head")) dragStart(e.clientY, true);
+    });
+    sheet.addEventListener("pointermove", function (e) {
+      if (!drag || !drag.byPointer) return;
+      var was = drag.on;
+      dragMove(e.clientY);
+      if (drag && drag.on && !was) sheet.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener("pointerup", function () { if (drag && drag.byPointer) dragEnd(); });
+    window.addEventListener("pointercancel", function () { if (drag && drag.byPointer) dragEnd(true); });
+    sheet.addEventListener("touchstart", function (e) {
+      if (drag && !drag.byPointer) dragEnd(true);
+      if (e.touches.length === 1 && sheet.scrollTop <= 0 && !e.target.closest(".sheet-head")) dragStart(e.touches[0].clientY, false);
+    }, { passive: true });
+    sheet.addEventListener("touchmove", function (e) {
+      if (!drag || drag.byPointer) return;
+      if (e.cancelable && e.touches[0].clientY - drag.y > 3) e.preventDefault();
+      dragMove(e.touches[0].clientY);
+    }, { passive: false });
+    sheet.addEventListener("touchend", function () { if (drag && !drag.byPointer) dragEnd(); });
+    sheet.addEventListener("touchcancel", function () { if (drag && !drag.byPointer) dragEnd(true); });
+    // 목록을 만지는 동안에는 지운 자리가 사라지지 않게 미룸
+    sheet.addEventListener("pointerdown", function () {
+      rows.forEach(function (r) { if (r.gone) r.until = Math.max(r.until, Date.now() + 5000); });
+    });
+    shade.addEventListener("click", function () { slide(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && opened) slide(false); });
     return {
       root: root,
       update: function () {
-        sort();
-        if (state() !== drawn) { draw(); return; }
+        if (!drag) sort(); // 끌고 있는 동안에는 다시 그리지 않음
+        if (!drag && state() !== drawn) { draw(); return; }
         var n = root.querySelectorAll(".live");
         for (var i = 0; i < n.length; i++) n[i]._live();
       }
@@ -761,6 +943,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   window.addEventListener("hashchange", function () {
     if (!window.START_FOOD && panel) selectFood(location.hash.slice(1), false);
   });
+  sync();
   dock = listEl ? null : buildDock();
   buildPicker();
   syncCards();
@@ -769,10 +952,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   // 뒤로 가기로 돌아왔을 때, 다른 페이지에서 바뀐 타이머를 다시 읽음
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
-    try { timers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (err) { return; }
-    Object.keys(cards).forEach(function (id) { cards[id].root.remove(); });
-    cards = {};
-    syncCards(); tick();
+    tick();
   });
   setInterval(tick, 250);
 })();

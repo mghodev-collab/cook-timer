@@ -6,8 +6,8 @@
  *  - emoji/name: 탭에 표시되는 이름
  *  - title:     옵션 카드 제목
  *  - hint:      시작 버튼 위 안내 문구
- *  - options:   [{ label, seconds, desc }]  익힘 정도 선택지
- *  - modifiers: [{ id, label, seconds, default }]  체크 시 시간 가감 (선택)
+ *  - options:   [{ label, seconds, desc, default }]  익힘 정도 선택지 (default: true면 처음에 선택됨, 없으면 첫 번째)
+ *  - modifiers: [{ id, label, seconds, default, desc, hint }]  체크 시 시간 가감 (선택). desc·hint가 있으면 켜졌을 때 그 문구로 바뀜
  *  - tips:      [{ q, a }]  하단 요리 팁/FAQ (HTML 허용)
  */
 window.FOODS = [
@@ -56,11 +56,11 @@ window.FOODS = [
     hint: "물이 끓으면 면과 스프를 넣고 시작을 누르세요.",
     options: [
       { label: "꼬들면", seconds: 210, desc: "기본보다 1분 짧게 · 1봉 · 물 약 550ml" },
-      { label: "기본 봉지라면", seconds: 270, desc: "신라면 포장지 기준 · 1봉 · 물 약 550ml" },
+      { label: "기본 봉지라면", seconds: 270, default: true, desc: "신라면 포장지 기준 · 1봉 · 물 약 550ml" },
       { label: "푹 익힌 면", seconds: 330, desc: "기본보다 1분 길게 · 1봉 · 물 약 550ml" }
     ],
     modifiers: [
-      { id: "cup", label: "컵라면 (뜨거운 물 붓고 기다리기)", seconds: -30, default: false }
+      { id: "cup", label: "컵라면 (뜨거운 물 붓고 기다리기)", seconds: -30, default: false, desc: "물은 용기에 표시된 선까지", hint: "용기에 적힌 시간을 먼저 확인하고, 뜨거운 물을 부은 뒤 시작을 누르세요." }
     ],
     tips: [
       {
