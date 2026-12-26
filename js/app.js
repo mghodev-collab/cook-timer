@@ -676,7 +676,18 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     var closing = false;
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function move(node, from, to, ms, ease) { if (!still && node.animate) return node.animate([from, to], { duration: ms, easing: ease || "ease-out", fill: "forwards" }); }
-    // speed: 끌다가 놓은 순간의 손가락 속도(px/ms). 있으면 그 속도로 이어서 내려감 (이 곡선은 처음 속도가 평균의 2배)
+    // 끌다가 놓은 순간의 손가락 속도(px/ms)에서 시작해 남은 거리를 부드럽게 마저 감 (길어도 0.5초)
+    function glide(left, speed) {
+      left = Math.max(1, left);
+      var ms = Math.round(Math.min(500, Math.max(120, 2 * left / Math.max(speed, .01))));
+      // 곡선의 처음 기울기를 손가락 속도에 맞춤: 천천히 놓았을 때 갑자기 튀어 나가지 않게
+      return { ms: ms, ease: "cubic-bezier(.33," + (.33 * Math.min(2, Math.max(0, speed * ms / left))).toFixed(3) + ",.67,1)" };
+    }
+    // 최근 0.1초 동안의 손가락 속도 (아래로 내리면 +)
+    function speedOf(path) {
+      var now = Date.now(), p = path.filter(function (p) { return now - p[0] < 100; });
+      return p.length > 1 ? (p[p.length - 1][1] - p[0][1]) / Math.max(1, now - p[0][0]) : 0;
+    }
     function slide(v, speed, dy) {
       var down = { transform: "translateY(100%)" }, flat = { transform: "translateY(0)" };
       if (closing) return;
@@ -687,11 +698,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         return;
       }
       closing = true;
-      var ms = 180, ease;
-      if (speed !== undefined) {
-        ms = Math.round(Math.min(400, Math.max(120, 2 * (root.offsetHeight - dy) / Math.max(speed, .01))));
-        ease = "cubic-bezier(.33,.67,.67,1)";
-      }
+      var g = speed === undefined ? { ms: 180 } : glide(root.offsetHeight - dy, speed), ms = g.ms, ease = g.ease;
       var a = move(root, { transform: root.style.transform || "translateY(0)" }, down, ms, ease);
       var b = move(shade, { opacity: shade.style.opacity || 1 }, { opacity: 0 }, ms, ease);
       setTimeout(function () {
@@ -761,7 +768,8 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       if (empty) opened = false;
       drawn = state();
       var act = document.activeElement, key = act && root.contains(act) ? act.dataset.key : null;
-      sheet.textContent = ""; bar.textContent = "";
+      sheet.textContent = "";
+      if (!lift) bar.textContent = ""; // 끌어 올리는 중에는 손가락이 닿아 있는 버튼을 지우지 않음 (지우면 끌기가 끊김)
       root.hidden = empty;
       shade.hidden = sheet.hidden = !opened;
       bar.hidden = opened;
@@ -858,12 +866,56 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       drag = null;
       if (!d || !d.on) return;
       if (!cancelled && (d.dy > 90 || (d.dy > 30 && d.dy / (Date.now() - d.at) > .5))) {
-        var p = d.path.filter(function (p) { return Date.now() - p[0] < 100; }), last = p[p.length - 1];
-        slide(false, p.length > 1 ? (last[1] - p[0][1]) / Math.max(1, Date.now() - p[0][0]) : 0, d.dy);
+        slide(false, speedOf(d.path), d.dy);
         return;
       }
       root.style.transition = root.style.transform = shade.style.opacity = "";
     }
+    // 막대를 위로 끌어 올려 열기: 목록이 손가락을 따라 올라옴
+    var lift = null;
+    bar.addEventListener("pointerdown", function (e) {
+      if (e.button === 0 && e.isPrimary && !closing && !lift) lift = { id: e.pointerId, y: e.clientY, up: 0, gap: 0, on: false, path: [[Date.now(), e.clientY]] };
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!lift || e.pointerId !== lift.id) return;
+      var up = lift.y - e.clientY, now = Date.now();
+      if (!lift.on) {
+        if (up < -8) { lift = null; return; }
+        if (up < 8) return;
+        var h = root.offsetHeight;
+        lift.on = true;
+        open(true);
+        lift.gap = Math.max(0, root.offsetHeight - h);
+        root.style.transition = "none";
+        try { root.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      lift.path = lift.path.filter(function (p) { return now - p[0] < 100; }).concat([[now, e.clientY]]);
+      lift.up = Math.min(lift.gap, Math.max(0, up));
+      root.style.transform = "translateY(" + (lift.gap - lift.up) + "px)";
+      shade.style.opacity = lift.gap ? lift.up / lift.gap : 1;
+    });
+    function liftEnd(cancelled) {
+      var l = lift;
+      lift = null;
+      if (!l || !l.on) return;
+      guard = Date.now() + 300; // 끌기가 끝나며 따라오는 클릭은 무시
+      var speed = -speedOf(l.path), at = l.gap - l.up;
+      var up = !cancelled && speed > -.3 && (l.up > Math.min(60, l.gap / 2) || (l.up > 20 && speed > .5));
+      var g = up ? glide(at, speed) : { ms: 160 }, to = up ? 0 : l.gap;
+      var a = move(root, { transform: "translateY(" + at + "px)" }, { transform: "translateY(" + to + "px)" }, g.ms, g.ease);
+      var b = move(shade, { opacity: shade.style.opacity || 1 }, { opacity: up ? 1 : 0 }, g.ms, g.ease);
+      closing = true;
+      setTimeout(function () {
+        closing = false;
+        root.style.transform = shade.style.opacity = "";
+        if (!up) open(false);
+        if (a) a.cancel();
+        if (b) b.cancel();
+        setTimeout(function () { root.style.transition = ""; }, 0);
+      }, a ? g.ms : 0);
+    }
+    window.addEventListener("pointerup", function (e) { if (lift && e.pointerId === lift.id) liftEnd(); });
+    window.addEventListener("pointercancel", function (e) { if (lift && e.pointerId === lift.id) liftEnd(true); });
     sheet.addEventListener("pointerdown", function (e) {
       if (e.button === 0 && e.target.closest(".sheet-head")) dragStart(e.clientY, true);
     });
@@ -895,8 +947,8 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     return {
       root: root,
       update: function () {
-        if (!drag) sort(); // 끌고 있는 동안에는 다시 그리지 않음
-        if (!drag && state() !== drawn) { draw(); return; }
+        if (!drag && !lift) sort(); // 끌고 있는 동안에는 다시 그리지 않음
+        if (!drag && !lift && state() !== drawn) { draw(); return; }
         var n = root.querySelectorAll(".live");
         for (var i = 0; i < n.length; i++) n[i]._live();
       }
