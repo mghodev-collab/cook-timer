@@ -118,11 +118,13 @@
     var late = now - (t.endedAt || t.doneAt || now) > 50000; // 늦게 끈 것은 더 익었을 수 있어서 안내를 붙임
     readMine();
     var rec = mine.times[t.my.key];
-    if (rec && (rec.skip >= 2 || (rec.good && rec.sec === t.my.cook))) return; // 두 번 닫았거나 이미 딱 좋다고 한 시간
+    if (rec && (rec.skip >= 2 || (rec.good >= 2 && rec.sec === t.my.cook))) return; // 두 번 닫았거나, 같은 시간에 연달아 두 번 딱 좋다고 함 (한 번은 잘못 눌렀을 수 있음)
     mine.ask = mine.ask.filter(function (a) { return a.key !== t.my.key; }).concat([Object.assign({ at: now, id: t.id, late: late }, t.my)]).slice(-3); // 오래된 것은 묻지 않음
     saveMine();
   }
   function pendingAsks() { return mine.ask.filter(function (a) { return Date.now() - a.at < 3 * 3600000; }).reverse(); }
+  // 한 번이라도 답했으면 저장 안내를 더 보여 주지 않음
+  function answered() { return Object.keys(mine.times).some(function (k) { var r = mine.times[k]; return r.less + r.good + r.more; }); }
   function dropAsk(a) { mine.ask = mine.ask.filter(function (x) { return x.key !== a.key; }); }
   // 답 저장: dir는 -1(덜 익음), 0(딱 좋음), 1(너무 익음). 보여 줄 문구와 되돌릴 때 쓸 이전 기록을 돌려줌
   function answer(a, dir) {
@@ -131,11 +133,14 @@
     var rec = record(a.key), step = a.base < 120 ? 10 : a.base < 600 ? 30 : a.base < 1200 ? 60 : 120;
     if (dir && rec.dir === -dir) step /= 2; // 지난번과 반대로 답하면 그 사이로 좁힘
     var low = a.noLess ? a.base : Math.ceil(a.base * .7 / 5) * 5;
-    // −30초를 거듭 눌러 끝낸 것처럼 실제 조리로 보기 어려운 시간이면, 처음 맞춘 시간에서 조절
-    var cooked = a.cook < a.base * .7 || a.cook > a.base * 2 ? a.plan || a.base : a.cook;
+    // −30초를 거듭 눌러 빨리 끝낸 것은 실제 조리로 보기 어려워서, 처음 맞춘 시간에서 조절 (한 번이나 10%까지는 실제로 봄)
+    var plan = a.plan || a.base, cooked = a.cook < plan - Math.max(30, plan * .1) || a.cook > a.base * 2 ? plan : a.cook;
     var want = cooked - dir * step;
+    var was = rec.sec;
     rec.sec = Math.min(a.base * 2, Math.max(low, want));
-    rec.dir = dir; rec.skip = 0; rec.off = false;
+    if (dir || rec.sec !== was) rec.good = 0; // 같은 시간에 연달아 답한 것만 셈
+    if (dir) rec.dir = dir; // "딱 좋아요" 뒤에도 남겨서, 반대로 답하면 전에 아니라던 시간으로 돌아가지 않게 절반만 바꿈
+    rec.skip = 0; rec.off = false;
     rec[dir < 0 ? "less" : dir ? "more" : "good"]++;
     dropAsk(a); saveMine();
     var to = (a.rest ? "조리 " : "") + human(rec.sec) + (rec.sec % 60 ? "로" : "으로");
@@ -939,14 +944,16 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       if (x.res) text.appendChild(el("span", null, x.res.text));
       else if (x.a.late) text.appendChild(el("small", null, "알람 때 바로 건졌다면 답해 주세요"));
       else if (hint) text.appendChild(el("small", null, HINT));
+      else if (opened && !answered()) text.appendChild(el("small", null, KEPT)); // 펼친 목록에는 아래 안내 줄이 없음
       head.appendChild(text);
       head.appendChild(x.res ? undoBtn(x) : button("ask-close", "건너뛰기", function () {
-        skipAsk(x.a); guard = Date.now() + 500; draw(); // 다른 질문이 그 자리로 올 수 있음
+        skipAsk(x.a); guard = Date.now() + 500; if (redrawPicker) redrawPicker(); draw(); // 다른 질문이 그 자리로 올 수 있음
       }, "skip" + x.a.id));
       item.appendChild(head);
       if (x.res) item.classList.add("answered"); else item.appendChild(askBtns(x));
       return item;
     }
+    var KEPT = "답은 이 기기에만 저장돼요";
     var HINT = "맛보고 누르면 다음 시간을 맞춰요";
     function drawAsk() {
       if (!askShown() || !asks.length) return;
@@ -961,6 +968,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         bar.appendChild(line);
       }
       asks.forEach(function (x) { list.appendChild(askItem(x, !many)); });
+      if (!answered()) list.appendChild(el("small", "ask-note", KEPT));
       bar.appendChild(list);
     }
 
@@ -1216,6 +1224,21 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   sync();
   dock = listEl ? null : buildDock();
   buildPicker();
+  // 개인정보처리방침의 "내 시간 기록 모두 지우기" (진행 중인 타이머는 그대로)
+  (function () {
+    var b = $("#mineClear"), msg = $("#mineClearMsg");
+    if (!b) return;
+    function has() { return mine.ask.length || Object.keys(mine.times).length; }
+    redrawPicker = function () { b.disabled = !has(); msg.textContent = has() ? "" : "저장된 내 시간 기록이 없어요."; };
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      if (!confirm("모든 음식의 내 시간 기록을 지울까요? 되돌릴 수 없어요. 진행 중인 타이머는 그대로 있어요.")) return;
+      mine = { ask: [], times: {} }; saveMine();
+      redrawPicker(); tick();
+      msg.textContent = "모두 지웠어요. 진행 중인 타이머는 그대로예요.";
+    });
+    readMine(); redrawPicker();
+  })();
   syncCards();
   if (timers.some(function (t) { return t.endAt; })) unlockAudio(); // 다른 페이지에서 켠 타이머도 울리게 미리 준비
   tick();

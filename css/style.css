@@ -500,6 +500,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .mod { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; padding: 0 12px; border-top: 1px solid #d5e2c7; font-size: .95rem; line-height: 1.35; cursor: pointer; }
 .mod input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 14px; background: #87927f; cursor: pointer; }
 .mod input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.mine-clear { min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--fill); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.mine-clear:disabled { opacity: .5; cursor: default; }
+.mine-clear:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .mod input:checked { background: var(--green); }
 .mod input:checked::after { transform: translateX(18px); }
 .home .go { width: 100%; min-height: 56px; margin-top: 10px; border-radius: 14px; background: var(--green); color: #fff; font-size: 1.1rem; font-weight: 700; }
@@ -664,6 +667,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .ask-line + .ask-list { margin-top: -8px; }
 .ask-item { box-sizing: border-box; min-height: 102px; padding-bottom: 8px; }
 .ask-list .ask-item:last-child { padding-bottom: 4px; }
+.ask-head button:focus-visible { outline-offset: -3px; } /* 목록 가장자리에서 테두리가 잘리지 않게 */
+.dock .ask-note { padding: 0 0 6px; font-size: .8rem; }
 .ask-item.answered { display: flex; align-items: center; }
 .ask-head { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .ask-head strong { display: block; font-size: 1.05rem; line-height: 1.4; }
