@@ -546,6 +546,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .home-page .time-table td { padding: 12px 8px 12px 0; border-bottom-color: var(--hair); color: var(--ink); }
 .home-page .time-table tr:last-child td { border-bottom: 0; }
 .home-page .time-table small { display: block; color: var(--sub); font-size: .84rem; font-weight: 500; }
+.home-page .guide .basis { margin: 0 0 16px; color: var(--sub); font-size: .88rem; line-height: 1.6; }
+.home-page .guide .basis a { display: inline-block; padding: 6px 0; }
 .home-page .guide .note { padding: 14px 16px; border-radius: 14px; background: var(--tint); color: var(--ink); }
 .home-page .guide details summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-size: 1rem; cursor: pointer; list-style: none; }
 .home-page .guide details summary::-webkit-details-marker { display: none; }
@@ -648,6 +650,30 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .dock.ringing .pill.main { flex: 2; background: #fff; color: var(--ink); }
 .dock.ringing .dock-rest { border-color: rgba(255,255,255,.3); }
 .dock.ringing .dock-next, .dock.ringing b, .dock.ringing .dock-all, .dock.ringing small { color: #fff !important; }
+/* 알람을 끈 뒤 "어땠어요?" */
+/* 질문이 기다리는 작은 버튼: 타이머 막대와 섞이지 않게 막대 밖 오른쪽 위에 둠 */
+.ask-chip { position: fixed; z-index: 59; right: max(14px, calc(50% - 286px)); bottom: calc(max(var(--dock, 0px), env(safe-area-inset-bottom)) + 10px); display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 28px); min-height: 44px; padding: 0 16px; border: 1.5px solid var(--green); border-radius: 22px; background: var(--tint); color: var(--green-dark); font: inherit; font-size: .95rem; font-weight: 700; box-shadow: 0 4px 14px rgba(31,36,32,.16); cursor: pointer; }
+.ask-chip[hidden] { display: none; }
+.ask-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-chip b { flex: none; min-width: 22px; border-radius: 11px; background: var(--green); color: #fff; font-size: .84rem; line-height: 22px; text-align: center; }
+.ask-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.has-chip .to-top { bottom: calc(var(--dock, 0px) + 68px); }
+.ask-line .dock-all::after { margin-top: -4px; transform: rotate(225deg); }
+.ask-list { flex: 0 0 100%; max-height: 56vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.ask-line + .ask-list:not(:last-child) { margin-bottom: 4px; border-bottom: 1px solid var(--hair); }
+.ask-line + .ask-list { margin-top: -8px; }
+.ask-item { box-sizing: border-box; min-height: 102px; padding-bottom: 8px; }
+.ask-list .ask-item:last-child { padding-bottom: 4px; }
+.ask-item.answered { display: flex; align-items: center; }
+.ask-head { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.ask-head strong { display: block; font-size: 1.05rem; line-height: 1.4; }
+.ask-head span { display: block; font-size: .95rem; line-height: 1.45; }
+.dock .ask-close { flex: none; min-width: 48px; min-height: 44px; padding: 0 2px 0 14px; background: none; color: var(--sub); font-size: .93rem; font-weight: 500; }
+.dock .ask-head .sheet-undo { flex: none; }
+.ask-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 2px; }
+.dock .ask-btns .pill { min-height: 48px; padding: 0 4px; font-size: .95rem; letter-spacing: -.02em; }
+.sheet-ask { box-sizing: border-box; min-height: 125px; }
+.dock-say { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dock-sheet { max-height: 76vh; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 14px; }
 .sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 78px; padding: 30px 0 4px; background: #fff; font-size: 1.1rem; touch-action: none; }
 /* 아래 화살표 모양 손잡이 */

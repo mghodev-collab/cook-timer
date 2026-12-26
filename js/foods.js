@@ -8,6 +8,8 @@
  *  - hint:      시작 버튼 위 안내 문구
  *  - options:   [{ label, seconds, desc, default }]  익힘 정도 선택지 (default: true면 처음에 선택됨, 없으면 첫 번째)
  *  - modifiers: [{ id, label, seconds, default, desc, hint }]  체크 시 시간 가감 (선택). desc·hint가 있으면 켜졌을 때 그 문구로 바뀜
+ *  - noLess:    true면 "내 시간"을 기본 시간보다 줄이지 않음 (속까지 익어야 하는 음식)
+ *  - modifiers의 name: 켜졌을 때 "어땠어요?"에 쓸 이름 (선택)
  *  - tips:      [{ q, a }]  하단 요리 팁/FAQ (HTML 허용)
  */
 window.FOODS = [
@@ -60,7 +62,7 @@ window.FOODS = [
       { label: "푹 익힌 면", seconds: 330, desc: "기본보다 1분 길게 · 1봉 · 물 약 550ml" }
     ],
     modifiers: [
-      { id: "cup", label: "컵라면 (뜨거운 물 붓고 기다리기)", seconds: -30, default: false, desc: "물은 용기에 표시된 선까지", hint: "용기에 적힌 시간을 먼저 확인하고, 뜨거운 물을 부은 뒤 시작을 누르세요." }
+      { id: "cup", name: "컵라면", label: "컵라면 (뜨거운 물 붓고 기다리기)", seconds: -30, default: false, desc: "물은 용기에 표시된 선까지", hint: "용기에 적힌 시간을 먼저 확인하고, 뜨거운 물을 부은 뒤 시작을 누르세요." }
     ],
     tips: [
       {
@@ -127,6 +129,7 @@ window.FOODS = [
     emoji: "🥟",
     name: "만두",
     title: "냉동만두 조리",
+    noLess: true,
     hint: "물이 끓거나 찜기에 김이 오르면 시작을 누르세요. 타이머가 끝나면 속까지 익었는지 꼭 확인하세요.",
     options: [
       { label: "물만두 삶기", seconds: 300, desc: "떠오른 뒤 1~2분 더" },

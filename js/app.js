@@ -90,6 +90,69 @@
     });
     syncCards();
   }
+  // ───────── 내 시간: 알람을 끈 뒤 물어본 답으로 다음 시간을 맞춤 (이 브라우저에만 저장) ─────────
+  // { ask: [물어볼 것], times: { "음식|종류|켜진 보정": { sec, dir, less, good, more, skip, off } } }
+  var MINE_KEY = "kitchen-timer:mine:v1";
+  var mine = { ask: [], times: {} }, mineRaw = null;
+  var redrawPicker = null; // 내 시간이 바뀌면 타이머 판을 다시 그림
+  // 다른 탭에서 바뀐 내용이 있으면 가져옴. 바뀌었으면 true
+  function readMine() {
+    try {
+      var raw = localStorage.getItem(MINE_KEY);
+      if (raw === mineRaw) return false;
+      mineRaw = raw;
+      var m = JSON.parse(raw) || {};
+      mine = { ask: m.ask || [], times: m.times || {} };
+    } catch (e) { mine = { ask: [], times: {} }; }
+    return true;
+  }
+  function saveMine() {
+    try { localStorage.setItem(MINE_KEY, JSON.stringify(mine)); mineRaw = localStorage.getItem(MINE_KEY); } catch (e) {}
+  }
+  function record(key) { return mine.times[key] || (mine.times[key] = { less: 0, good: 0, more: 0, skip: 0 }); }
+  // 알람을 끄거나 소리가 저절로 멈춘 타이머를 물어볼 목록에 넣음
+  function askLater(t) {
+    var now = Date.now();
+    if (!t.my || !t.done || t.asked) return;
+    t.asked = true;
+    var late = now - (t.endedAt || t.doneAt || now) > 50000; // 늦게 끈 것은 더 익었을 수 있어서 안내를 붙임
+    readMine();
+    var rec = mine.times[t.my.key];
+    if (rec && (rec.skip >= 2 || (rec.good && rec.sec === t.my.cook))) return; // 두 번 닫았거나 이미 딱 좋다고 한 시간
+    mine.ask = mine.ask.filter(function (a) { return a.key !== t.my.key; }).concat([Object.assign({ at: now, id: t.id, late: late }, t.my)]).slice(-3); // 오래된 것은 묻지 않음
+    saveMine();
+  }
+  function pendingAsks() { return mine.ask.filter(function (a) { return Date.now() - a.at < 3 * 3600000; }).reverse(); }
+  function dropAsk(a) { mine.ask = mine.ask.filter(function (x) { return x.key !== a.key; }); }
+  // 답 저장: dir는 -1(덜 익음), 0(딱 좋음), 1(너무 익음). 보여 줄 문구와 되돌릴 때 쓸 이전 기록을 돌려줌
+  function answer(a, dir) {
+    readMine();
+    var prev = mine.times[a.key] ? Object.assign({}, mine.times[a.key]) : null;
+    var rec = record(a.key), step = a.base < 120 ? 10 : a.base < 600 ? 30 : a.base < 1200 ? 60 : 120;
+    if (dir && rec.dir === -dir) step /= 2; // 지난번과 반대로 답하면 그 사이로 좁힘
+    var low = a.noLess ? a.base : Math.ceil(a.base * .7 / 5) * 5;
+    // −30초를 거듭 눌러 끝낸 것처럼 실제 조리로 보기 어려운 시간이면, 처음 맞춘 시간에서 조절
+    var cooked = a.cook < a.base * .7 || a.cook > a.base * 2 ? a.plan || a.base : a.cook;
+    var want = cooked - dir * step;
+    rec.sec = Math.min(a.base * 2, Math.max(low, want));
+    rec.dir = dir; rec.skip = 0; rec.off = false;
+    rec[dir < 0 ? "less" : dir ? "more" : "good"]++;
+    dropAsk(a); saveMine();
+    var to = (a.rest ? "조리 " : "") + human(rec.sec) + (rec.sec % 60 ? "로" : "으로");
+    return { prev: prev, text: a.noLess && want < low ? "속까지 익어야 해서 기본 시간보다 줄이지 않아요"
+      : (rec.sec !== want ? "더 바꾸지 않고 " : dir ? "다음엔 " : "다음에도 ") + to + " 맞춰 둘게요" };
+  }
+  function unanswer(a, prev) {
+    readMine();
+    if (prev) mine.times[a.key] = prev; else delete mine.times[a.key];
+    dropAsk(a); mine.ask.push(a); saveMine();
+  }
+  function skipAsk(a) {
+    readMine();
+    record(a.key).skip++;
+    dropAsk(a); saveMine();
+  }
+
   function remainingOf(t) { return t.endAt ? (t.endAt - Date.now()) / 1000 : t.remaining; }
 
   // ───────── tabs & options ─────────
@@ -270,14 +333,14 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   var dock = null;  // 화면 아래 막대 (#timerList가 없는 페이지)
 
   var added = null; // 이 탭에서 방금 켠 타이머 { id, until }: 막대에 이름이 안 보일 때 잠깐 알려 줌
-  function addTimer(food, title, sec, rest) {
+  function addTimer(food, title, sec, rest, my) {
     unlockAudio();
     askNotify();
     sync();
     timers.unshift({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       food: food, title: title, total: sec,
-      endAt: Date.now() + sec * 1000, remaining: sec, done: false, ack: false, rest: rest || 0, restDone: false
+      endAt: Date.now() + sec * 1000, remaining: sec, done: false, ack: false, rest: rest || 0, restDone: false, my: my || null
     });
     added = { id: timers[0].id, until: Date.now() + 3000 };
     save();
@@ -289,6 +352,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
 
   function removeTimer(id) {
     sync();
+    timers.forEach(function (t) { if (t.id === id) askLater(t); });
     timers = timers.filter(function (t) { return t.id !== id; });
     save(); syncCards(); tick();
   }
@@ -303,6 +367,11 @@ if (sec <= 0) { $("#cMin").focus(); return; }
 
   function addTime(t, s) {
     sync();
+    if (t.my && !t.restDone) t.my.cook += s; // 뜸 들이는 중에 늘린 것은 조리 시간이 아님
+    if (t.asked) { // 더 익히면 끝난 뒤 다시 물어봄
+      t.asked = false;
+      readMine(); mine.ask = mine.ask.filter(function (a) { return a.id !== t.id; }); saveMine();
+    }
     if (t.done) { t.done = false; t.ack = false; t.endAt = Date.now() + s * 1000; t.total = s; t.rest = 0; }
     else if (t.endAt) t.endAt += s * 1000;
     else t.remaining += s;
@@ -353,6 +422,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   var lastBeep = 0;
   function tick() {
     sync();
+    if (readMine() && redrawPicker) redrawPicker();
     var now = Date.now(), ringing = false, running = 0, soonest = null, changed = false, restRing = false;
     timers.forEach(function (t) {
       var c = cards[t.id];
@@ -367,7 +437,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         t.done = true; t.endedAt = t.endAt; t.endAt = null; t.remaining = 0; t.doneAt = now; changed = true;
         notify(t);
       }
-      if (t.done && !t.ack && now - (t.doneAt || now) > 60000) t.ack = true; // 1분 후 자동 멈춤
+      if (t.done && !t.ack && now - (t.doneAt || now) > 60000) { t.ack = true; askLater(t); changed = true; } // 1분 후 자동 멈춤
       if (t.done && !t.ack) ringing = true;
       if (!t.done && t.endAt) { running++; if (soonest === null || rem < soonest.rem) soonest = { rem: rem, t: t }; }
       if (!c) return;
@@ -497,17 +567,43 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     }
     function compute() {
       if (minIn) return { sec: num(minIn, 180) * 60 + num(secIn, 59), rest: 0 };
-      var sec = opt.seconds;
-      (food.modifiers || []).forEach(function (m) { if (on[m.id] && !skipped(m)) sec += m.seconds; });
-      return { sec: Math.max(5, sec), rest: opt.rest || 0 };
+      var sec = opt.seconds, key = food.id + "|" + opt.label;
+      (food.modifiers || []).forEach(function (m) { if (on[m.id] && !skipped(m)) { sec += m.seconds; key += "|" + m.id; } });
+      sec = Math.max(5, sec);
+      var rec = mine.times[key], my = rec && rec.sec && rec.sec !== sec ? rec : null; // 기본과 다른 내 시간이 있을 때만
+      return { sec: my && !my.off ? my.sec : sec, base: sec, key: key, my: my, rest: opt.rest || 0 };
     }
     function refresh() {
       var c = compute(), diff = c.sec - opt.seconds;
       $("#dialTime").textContent = clock(c.sec + c.rest).replace(/^0/, "");
-      $("#dialSub").textContent = c.rest ? "조리 " + human(c.sec) + " + 뜸 " + human(c.rest)
+      $("#dialSub").textContent = c.my && !c.my.off ? "내 시간 · " + (c.rest ? "뜸 " + human(c.rest) + " 포함" : "기본 " + clock(c.base).replace(/^0/, ""))
+        : c.rest ? "조리 " + human(c.sec) + " + 뜸 " + human(c.rest)
         : diff ? human(opt.seconds) + (diff > 0 ? " + " : " − ") + human(Math.abs(diff))
         : food.title;
       $("#workHint").textContent = c.rest ? "불을 끌 때 한 번, 뜸까지 끝나면 다시 알려 드려요." : swap("hint") || food.hint || "";
+      drawMine(c);
+    }
+    // 내 시간이 있으면 보정 아래에 스위치를 둠: 끄면 기본 시간
+    var mineRow = null;
+    function drawMine(c) {
+      if (c.my && mineRow && mineRow.isConnected && mineRow._for === c.key + c.my.sec) { mineRow.querySelector("input").checked = !c.my.off; return; }
+      if (mineRow) mineRow.remove();
+      mineRow = null;
+      if (!c.my) return;
+      var diff = c.my.sec - c.base;
+      mineRow = modRow("내 시간으로 맞추기", "지난번 답에 맞춰 " + (diff > 0 ? "+" : "−") + human(Math.abs(diff)), !c.my.off, function (v) {
+        readMine(); record(c.key).off = !v; saveMine(); refresh();
+      });
+      mineRow._for = c.key + c.my.sec;
+      $("#mods").appendChild(mineRow);
+    }
+    function modRow(label, small, checked, fn) {
+      var lab = el("label", "mod"), text = el("span", null, label), input = el("input");
+      text.appendChild(el("small", null, small));
+      input.type = "checkbox"; input.autocomplete = "off"; input.checked = checked;
+      input.addEventListener("change", function () { fn(input.checked); });
+      lab.appendChild(text); lab.appendChild(input);
+      return lab;
     }
     // 직접 설정 페이지: 시간 입력, 자주 쓰는 시간, 이름
     function num(input, max) { return Math.min(max, Math.max(0, parseInt(input.value, 10) || 0)); }
@@ -561,12 +657,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       });
       (food.modifiers || []).forEach(function (m) {
         if (skipped(m)) return;
-        var lab = el("label", "mod"), text = el("span", null, m.label), input = el("input");
-        text.appendChild(el("small", null, (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds))));
-        input.type = "checkbox"; input.autocomplete = "off"; input.checked = on[m.id];
-        input.addEventListener("change", function () { on[m.id] = input.checked; if (descEl) descEl.textContent = swap("desc") || opt.desc; refresh(); });
-        lab.appendChild(text); lab.appendChild(input);
-        mods.appendChild(lab);
+        mods.appendChild(modRow(m.label, (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds)), on[m.id], function (v) { on[m.id] = v; if (descEl) descEl.textContent = swap("desc") || opt.desc; refresh(); }));
       });
       refresh();
     }
@@ -617,7 +708,9 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       if (c.sec <= 0) return minIn.focus();
       title = base;
       while (timers.some(function (t) { return t.title === title; })) title = base + " " + (++n);
-      addTimer(food.id, title, c.sec + c.rest, c.rest);
+      addTimer(food.id, title, c.sec + c.rest, c.rest, minIn ? null : {
+        key: c.key, food: food.id, label: swap("name") || opt.label.split(" (")[0], cook: c.sec, plan: c.sec, base: c.base, noLess: !!food.noLess, rest: c.rest
+      });
       // 두 번 눌림 방지
       go.disabled = true; go.textContent = "시작했어요";
       if (dock) dock.root.inert = true;
@@ -628,6 +721,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     });
     if (!page) window.addEventListener("hashchange", function () { pick(location.hash.slice(1)); });
 
+    if (page !== CUSTOM_ID) redrawPicker = function () { drawOptions(); };
     pick(page || location.hash.slice(1));
     // 허브의 "모두 보기"로 왔을 때: 팁은 방금 만들어졌으므로 직접 이동 (새로고침·뒤로 가기는 브라우저가 기억한 위치 유지)
     var nav0 = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
@@ -717,7 +811,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     // 그려진 모양이 바뀌어야 할 때만 다시 그림 (숫자는 매번 갱신)
     function state() {
       var first = soonest();
-      return opened + "|" + (opened || !fresh() ? "" : added.id) + "|" + !!wakeLock + "|" + (opened && mixed()) + "|" + (first ? first.id : "") + "|" + (opened ? rows : order).map(function (t) {
+      return askState() + opened + "|" + (opened || !fresh() ? "" : added.id) + "|" + !!wakeLock + "|" + (opened && mixed()) + "|" + (first ? first.id : "") + "|" + (opened ? rows : order).map(function (t) {
         if (t.gone) return "x" + t.gone.id;
         return t.id + (t.done ? (t.ack ? "a" : "d") : t.endAt ? "r" : "p") + (remainingOf(t) <= 30 ? "s" : "") + (t.restDone ? "h" : "");
       }).join();
@@ -752,14 +846,122 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     function hold(t) { held = { id: t.id, until: Date.now() + 5000 }; }
     function sort() {
       order = timers.slice().sort(function (a, b) { return rank(a) - rank(b); });
+      syncAsks();
       if (opened) {
-        rows = rows.filter(function (r) { return r.gone ? Date.now() < r.until : order.indexOf(r) >= 0; });
+        rows = rows.filter(function (r) { return r.gone ? Date.now() < r.until || (askFor(r.gone) && !fading(askFor(r.gone))) : order.indexOf(r) >= 0; });
         rows = rows.concat(order.filter(function (t) { return rows.indexOf(t) < 0; }));
         order = rows.filter(function (r) { return !r.gone; });
       } else if (held && order.length && !order[0].done) { // 끝난 타이머는 기다리지 않고 바로 보여 줌
         var t = order.filter(function (t) { return t.id === held.id; })[0];
         if (t && Date.now() < held.until) { order.splice(order.indexOf(t), 1); order.unshift(t); }
       }
+    }
+
+    // 끝난 요리가 어땠는지 물어봄. 다른 타이머가 도는 동안에는 막대 위에 작은 버튼(chip)만 띄우고, 누르면 펼침. 모두 끝나면 바로 펼쳐 보임
+    var asks = [], askOpen = false, askFold = false; // askOpen: 타이머가 도는 중에 펼침, askFold: 모두 끝난 뒤 접어 둠
+    // { a: 물어볼 것, res: 답한 결과 { text, prev, at } }
+    var say = el("p", "dock-say"); // 화면 읽기 프로그램에 답한 결과를 알림
+    say.setAttribute("role", "status");
+    document.body.appendChild(say);
+    // 작은 버튼: 막 끝났을 때 6초 동안은 음식 이름, 그 뒤 짧은 문구로 줄어듦
+    var chip = button("ask-chip", null, function () {
+      if (Date.now() < guard) return;
+      if (order.length) askOpen = true; else askFold = false;
+      changed("askline");
+    });
+    chip.hidden = true;
+    document.body.appendChild(chip);
+    function chipText() {
+      var wait = waiting();
+      if (opened || askShown() || !wait.length || (order.length && order[0].done && !order[0].ack)) return "";
+      return Date.now() - wait[0].a.at < 6000 ? wait[0].a.label + askText(wait[0].a) : "요리 어땠어요?";
+    }
+    function drawChip() {
+      var text = chipText(), n = waiting().length;
+      chip.hidden = !text;
+      document.body.classList.toggle("has-chip", !!text);
+      if (!text) return;
+      chip.textContent = "";
+      chip.appendChild(el("span", null, text));
+      if (n > 1) chip.appendChild(el("b", null, n));
+      chip.setAttribute("aria-label", text + (n > 1 ? " 물어볼 요리 " + n + "개" : "") + " 답하기");
+    }
+    function askShown() { return !opened && (order.length ? askOpen : !askFold); }
+    function fading(x) { return x.res && Date.now() - x.res.at >= 5000; }
+    // 새로 물어볼 것은 맨 위에 넣어서 아래에 있는 버튼이 움직이지 않게 함. 답한 자리는 모두 답할 때까지 그대로 둠
+    function syncAsks() {
+      var list = pendingAsks();
+      asks = asks.filter(function (x) { return x.res || list.some(function (a) { return a.id === x.a.id; }); });
+      list.slice().reverse().forEach(function (a) { if (!asks.some(function (x) { return x.a.id === a.id; })) asks.unshift({ a: a }); });
+      if (!opened && (asks.every(fading) || !askShown())) asks = asks.filter(function (x) { return !fading(x); });
+      if (!asks.length) askOpen = false;
+      if (!asks.length || order.length) askFold = false;
+    }
+    function waiting() { return asks.filter(function (x) { return !x.res; }); }
+    function askState() { return askOpen + "" + askFold + chipText() + asks.map(function (x) { return x.a.id + (x.res ? "!" : "?"); }).join() + "|"; }
+    function askFor(t) { return asks.filter(function (x) { return x.a.id === t.id; })[0]; }
+    // 전에 답한 적이 있는 음식은 "이번엔"을 붙여, 답한 질문이 다시 나온 것으로 보이지 않게 함
+    function askText(a) {
+      var rec = mine.times[a.key];
+      return rec && rec.less + rec.good + rec.more ? ", 이번엔 어땠어요?" : ", 어땠어요?";
+    }
+    function askBtns(x) {
+      var tea = x.a.food === "tea", btns = el("div", "ask-btns");
+      btns.setAttribute("role", "group"); btns.setAttribute("aria-label", x.a.label + askText(x.a));
+      [[-1, tea ? "연했어요" : "덜 익었어요"], [0, "딱 좋아요"], [1, tea ? "진했어요" : "너무 익었어요"]].forEach(function (c) {
+        btns.appendChild(button("pill", c[1], function () {
+          if (x.res) return;
+          var res = answer(x.a, c[0]);
+          x.res = { text: res.text, prev: res.prev, at: Date.now() };
+          say.textContent = x.a.label + ": " + res.text;
+          changed("undo" + x.a.id);
+        }, "ask" + c[0] + x.a.id));
+      });
+      return btns;
+    }
+    function changed(focusKey) {
+      if (redrawPicker) redrawPicker();
+      draw();
+      var f = root.querySelector('[data-key="' + focusKey + '"]');
+      if (f) f.focus({ preventScroll: true });
+    }
+    function undoBtn(x) {
+      return button("sheet-undo", "되돌리기", function () {
+        if (Date.now() - x.res.at < 600) return; // 답을 두 번 누른 것은 되돌리기로 보지 않음
+        unanswer(x.a, x.res.prev);
+        x.res = null; say.textContent = "답을 되돌렸어요";
+        changed("ask0" + x.a.id);
+      }, "undo" + x.a.id);
+    }
+    function askItem(x, hint) {
+      var item = el("div", "ask-item"), head = el("div", "ask-head"), text = el("div");
+      text.appendChild(el("strong", null, x.a.label + (x.res ? "" : askText(x.a))));
+      if (x.res) text.appendChild(el("span", null, x.res.text));
+      else if (x.a.late) text.appendChild(el("small", null, "알람 때 바로 건졌다면 답해 주세요"));
+      else if (hint) text.appendChild(el("small", null, HINT));
+      head.appendChild(text);
+      head.appendChild(x.res ? undoBtn(x) : button("ask-close", "건너뛰기", function () {
+        skipAsk(x.a); guard = Date.now() + 500; draw(); // 다른 질문이 그 자리로 올 수 있음
+      }, "skip" + x.a.id));
+      item.appendChild(head);
+      if (x.res) item.classList.add("answered"); else item.appendChild(askBtns(x));
+      return item;
+    }
+    var HINT = "맛보고 누르면 다음 시간을 맞춰요";
+    function drawAsk() {
+      if (!askShown() || !asks.length) return;
+      var many = order.length || asks.length > 1, list = el("div", "ask-list"); // 하나만 물어볼 때는 접는 줄이 필요 없음
+      if (many) {
+        var line = button("dock-rest ask-line", null, function () {
+          if (order.length) askOpen = false; else askFold = true;
+          draw();
+          if (!chip.hidden) chip.focus({ preventScroll: true });
+        }, "askline");
+        line.appendChild(el("span", "dock-next", HINT)); line.appendChild(el("span", "dock-all", "접기"));
+        bar.appendChild(line);
+      }
+      asks.forEach(function (x) { list.appendChild(askItem(x, !many)); });
+      bar.appendChild(list);
     }
 
     function draw() {
@@ -770,11 +972,19 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       var act = document.activeElement, key = act && root.contains(act) ? act.dataset.key : null;
       sheet.textContent = "";
       if (!lift) bar.textContent = ""; // 끌어 올리는 중에는 손가락이 닿아 있는 버튼을 지우지 않음 (지우면 끌기가 끊김)
-      root.hidden = empty;
+      var asking = empty && asks.length > 0 && askShown();
+      drawChip();
+      root.hidden = empty && !asking;
+      root.setAttribute("aria-label", asking ? "조리 결과 묻기" : "진행 중인 타이머");
       shade.hidden = sheet.hidden = !opened;
       bar.hidden = opened;
-      document.body.classList.toggle("has-dock", !empty);
-      if (empty) { root.classList.remove("ringing"); return; }
+      document.body.classList.toggle("has-dock", !root.hidden);
+      if (empty) {
+        root.classList.remove("ringing");
+        if (asking) drawAsk();
+        document.body.style.setProperty("--dock", root.offsetHeight + "px");
+        return;
+      }
       root.classList.toggle("ringing", !opened && order[0].done && !order[0].ack);
       if (opened) drawSheet(); else drawBar();
       if (!opened) document.body.style.setProperty("--dock", root.offsetHeight + "px");
@@ -785,8 +995,9 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     bar.addEventListener("click", function (e) { if (Date.now() < guard) { e.stopPropagation(); e.preventDefault(); } }, true);
     function drawBar() {
       var t = order[0], next = order[1], news = fresh(), ringing = t.done && !t.ack;
+      if (!ringing) drawAsk(); // 알람이 울리는 동안에는 알람 끄기만
       if (ringing && rang !== t.id) { rang = t.id; guard = Math.max(guard, Date.now() + 500); }
-      if (next) {
+      if (next && (ringing || !askShown())) { // 질문을 펼친 동안에는 먼저 끝날 타이머만 남김
         var rest = button("dock-rest", null, function () { slide(true); }, "rest"), ls = el("span", "dock-next");
         // 순서 표시: 끝났거나 멈춘 것은 시간 자리에 "완료"·"멈춤"이 나오므로 붙이지 않음
         ls.appendChild(live(el("span", "dock-turn"), news || next, function (n) { return news ? "추가됨" : n.done || !n.endAt ? "" : rank(t) > rank(n) ? "먼저 끝남" : "다음"; }));
@@ -796,7 +1007,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         rest.appendChild(ls); rest.appendChild(el("span", "dock-all", "모두 보기"));
         bar.appendChild(rest);
       }
-      var main = button("dock-open" + (next ? "" : " solo") + (t.done || t.endAt ? "" : " paused") + (t.done ? " done" : t.restDone && t.rest ? " resting" : ""), null, function () { slide(true); }, "open");
+      var main = button("dock-open" + (next || bar.firstChild ? "" : " solo") + (t.done || t.endAt ? "" : " paused") + (t.done ? " done" : t.restDone && t.rest ? " resting" : ""), null, function () { slide(true); }, "open");
       main.setAttribute("aria-haspopup", "dialog");
       var name = el("span", "dock-name");
       name.appendChild(el("span", null, ringing ? plain(t.title) : shortName(t)));
@@ -808,7 +1019,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       bar.appendChild(button("pill", "+30초", function () { hold(t); addTime(t, 30); }, "plus" + t.id));
     }
     function drawSheet() {
-      var head = el("div", "sheet-head"), title = el("strong", null, "타이머 " + order.length + "개");
+      var head = el("div", "sheet-head"), title = el("strong", null, order.length ? "타이머 " + order.length + "개" : "모두 끝났어요");
       if (wakeLock) title.appendChild(el("small", null, "화면 꺼짐 방지 중"));
       var grip = button("sheet-grip", null, function () { slide(false); }, "close"); // 아래 화살표: 누르거나 끌어서 접음
       grip.setAttribute("aria-label", "타이머 목록 접기");
@@ -821,6 +1032,13 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         if (t.gone) {
           var gap = el("div", "sheet-item sheet-gone");
           gap.style.height = t.height + "px";
+          var x = askFor(t.gone);
+          if (x) { // 방금 끈 자리에서 바로 물어봄
+            gap.className = "sheet-item sheet-ask";
+            gap.appendChild(askItem(x));
+            sheet.appendChild(gap);
+            return;
+          }
           gap.appendChild(el("span", null, shortName(t.gone) + (t.undo ? " 삭제했어요" : " 알람을 껐어요")));
           if (t.undo) gap.appendChild(button("sheet-undo", "되돌리기", function () { restore(t); }, "del" + t.gone.id));
           sheet.appendChild(gap);
@@ -874,7 +1092,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     // 막대를 위로 끌어 올려 열기: 목록이 손가락을 따라 올라옴
     var lift = null;
     bar.addEventListener("pointerdown", function (e) {
-      if (e.button === 0 && e.isPrimary && !closing && !lift) lift = { id: e.pointerId, y: e.clientY, up: 0, gap: 0, on: false, path: [[Date.now(), e.clientY]] };
+      if (e.button === 0 && e.isPrimary && !closing && !lift && order.length && !e.target.closest(".ask-list")) lift = { id: e.pointerId, y: e.clientY, up: 0, gap: 0, on: false, path: [[Date.now(), e.clientY]] };
     });
     window.addEventListener("pointermove", function (e) {
       if (!lift || e.pointerId !== lift.id) return;
