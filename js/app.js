@@ -545,6 +545,40 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     return b;
   }
 
+  // 음식 고르기 한 줄: 들어가는 만큼만 보이고 나머지만 "더보기"에. 고른 음식은 항상 보임
+  function buildPick(nav, links) {
+    var row = $(".pick-row", nav), pop = el("div", "pick-all"), all = button("pick-more", "더보기", function () { show(pop.hidden); });
+    pop.id = "pickAll"; pop.hidden = true;
+    all.setAttribute("aria-controls", "pickAll"); all.setAttribute("aria-label", "음식 더보기");
+    row.appendChild(all); nav.appendChild(pop);
+    function show(v) {
+      if (v) {
+        pop.textContent = "";
+        [].forEach.call(links, function (a) { if (a.hidden) { var c = a.cloneNode(true); c.hidden = false; pop.appendChild(c); } });
+      }
+      pop.hidden = !v; all.setAttribute("aria-expanded", v ? "true" : "false");
+    }
+    function fit() {
+      var i = links.length;
+      [].forEach.call(links, function (a) { a.hidden = false; });
+      all.hidden = true;
+      if (row.scrollWidth <= row.clientWidth) return show(false);
+      all.hidden = false;
+      while (i-- > 1 && row.scrollWidth > row.clientWidth) if (!links[i].hasAttribute("aria-current")) links[i].hidden = true;
+    }
+    show(false);
+    document.addEventListener("click", function (e) { if (!pop.hidden && !nav.contains(e.target)) show(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) { show(false); all.focus(); } });
+    window.addEventListener("resize", function () { fit(); if (!pop.hidden) show(true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    return function () {
+      var inside = pop.contains(document.activeElement);
+      show(false); fit();
+      var cur = $("[aria-current]", row);
+      if (inside && cur) cur.focus({ preventScroll: true }); // 펼친 목록에서 골랐으면 고른 음식으로 초점을 옮김
+    };
+  }
+
   function buildPicker() {
     var work = $("#work"), nav = $("#chips"), tipBox = $("#foodTips"), page = window.START_FOOD;
     if (!work || !FOODS.length) return;
@@ -560,7 +594,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       a.href = root + f.id + "/"; a.dataset.food = f.id;
       nav.appendChild(a);
     });
-    var chips = nav.querySelectorAll("a"), go = $("#go");
+    var chips = nav.querySelectorAll("a"), go = $("#go"), fitPick = nav.classList.contains("pick") ? buildPick(nav, chips) : null;
     var food, opt, on, descEl;
     var bagOpt; // 컵라면을 켜기 전에 고른 종류: 켜면 첫 시간(3분)을 고르고, 끄면 되돌림
     var minIn, secIn, nameIn, presetBtns = []; // 직접 설정 페이지에서만 사용
@@ -705,6 +739,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
           if (page) nav.scrollLeft = chips[i].offsetLeft - nav.offsetLeft - 60;
         } else chips[i].removeAttribute("aria-current");
       }
+      if (fitPick) fitPick();
       if (custom) return drawCustom();
       drawOptions(); drawTips();
     }

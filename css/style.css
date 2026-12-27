@@ -743,3 +743,71 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .dial-text b { font-size: 3.4rem; }
   .dial-text small { font-size: .9rem; }
 }
+
+/* ───── 회색 바탕 + 흰 카드 (body.cards가 있는 페이지) ─────
+   누르고 읽는 것은 모두 흰 카드 위에. 초록은 고른 것·누를 것에만 */
+body.cards, .cards .container, .cards footer { background: var(--fill); }
+.cards .site-head { background: none; border-bottom: 0; border-image: none; }
+.cards .home { padding-top: 4px; }
+.cards .home-top { margin-bottom: 8px; }
+.cards .home-top h2 { font-size: 1.6rem; }
+.cards .home-top .more-link { flex: none; white-space: nowrap; }
+.cards .more-link, .cards .times .times-note, .cards footer, .cards footer a { color: #4f594f; }
+
+/* 음식 고르기: 타이머 카드의 맨 윗줄 */
+.pick { position: relative; border-radius: 20px 20px 0 0; background: #fff; }
+.pick + .work { border-radius: 0 0 20px 20px; }
+.pick-row { display: flex; padding: 4px 8px 0; border-bottom: 1px solid var(--hair); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.pick-row::-webkit-scrollbar { display: none; }
+.pick a, .pick button { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 8px; background: none; color: var(--ink); font-size: .95rem; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; text-decoration: none; }
+.pick-row > * { flex: 1 0 auto; position: relative; }
+.pick [hidden] { display: none; }
+.pick a[aria-current] { color: var(--green-dark); font-weight: 700; }
+.pick-row a[aria-current]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--green); }
+.pick-more::after { content: ""; flex: none; width: 6px; height: 6px; margin: -3px 0 0 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+.pick-more[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+.pick-all { position: absolute; z-index: 20; top: 58px; right: 8px; min-width: 168px; max-height: min(330px, 60vh); overflow: auto; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px #dfe4dc, 0 12px 32px rgba(31,36,32,.2); }
+.pick .pick-all a { justify-content: flex-start; padding: 0 16px; border-radius: 12px; }
+.home .pick :focus-visible { outline-offset: -3px; border-radius: 12px; }
+
+/* 타이머·팁·시간표 카드 */
+.cards .work { background: #fff; }
+.cards .home .opts button + button { border-top-color: #e2e5e0; }
+.cards .mod { border-top-color: var(--hair); }
+.cards .home .opts button[aria-pressed="true"], .cards .home .opts button[aria-pressed="true"] + button { border-top-color: transparent; }
+/* 선택지: 회색 홈 안에서 고른 줄만 흰 칸으로 떠 보임 */
+.cards .opts { margin: 4px -4px; padding: 4px; border-radius: 18px; background: var(--fill); }
+.cards .opts button { min-height: 46px; }
+.cards .opts button[aria-pressed="false"]::before { border-color: #7b8673; }
+.cards .opts button[aria-pressed="true"] { min-height: 56px; background: #fff; box-shadow: 0 0 0 1px rgba(31,36,32,.05), 0 2px 6px rgba(31,36,32,.12); }
+.cards .opts button[aria-pressed="true"] .opt-time { color: var(--green-dark); }
+.cards .sec { margin: 14px 18px 0; padding: 20px 18px; border-radius: 20px; background: #fff; }
+.cards .sec h2 { margin-bottom: 8px; }
+.cards .qa { padding-bottom: 10px; }
+.cards .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 0; padding: 32px 0 0; border-radius: 0; background: none; }
+.cards .times h2, .cards .times .times-note, .cards .times .more-link { grid-column: 1 / -1; margin: 0; }
+.cards .times h2 { margin-bottom: 2px; font-size: 1.3rem; }
+.cards .times .times-note { padding-top: 4px; }
+.cards .times .times-row { position: relative; display: block; padding: 14px 14px 12px; border: 0; border-radius: 16px; background: #fff; }
+.cards .times-row h3 a { justify-content: space-between; margin-bottom: 4px; }
+.cards .times-row h3 a::after { border-color: var(--green); }
+.cards .times-row h3 a::before { content: ""; position: absolute; inset: 0; border-radius: 16px; } /* 카드 어디를 눌러도 이동 */
+.cards .times-row h3 a:focus-visible { outline: 0; }
+.cards .times-row h3 a:focus-visible::before { outline: 3px solid var(--green); outline-offset: 2px; }
+.cards .times-row li { gap: 4px; font-size: .88rem; letter-spacing: -.03em; }
+.cards footer { margin-top: 20px; }
+@media (max-width: 351px) {
+  .cards .home-top h2 { font-size: 1.35rem; }
+  .cards .times { grid-template-columns: 1fr; }
+}
+/* 마지막 줄에 하나만 남으면 가로로 길게 */
+@media (min-width: 352px) and (max-width: 559px) {
+  .cards .times-row:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  .cards .times-row:last-of-type:nth-of-type(odd) ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; }
+}
+@media (min-width: 560px) {
+  .cards .home { padding-top: 10px; }
+  .cards .times { grid-template-columns: repeat(3, 1fr); }
+  .cards .times-row:last-of-type:nth-of-type(3n+1) { grid-column: 1 / -1; }
+  .cards .times-row:last-of-type:nth-of-type(3n+1) ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; }
+}

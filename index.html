@@ -13,7 +13,7 @@
   <title>요리 타이머 – 음식별 조리 시간, 고르고 바로 시작</title>
   <meta name="description" content="계란 삶기, 라면, 파스타, 냉동만두, 감자 찌기까지 음식별 조리 시간을 고르고 바로 시작하는 무료 요리 타이머">
   <meta name="keywords" content="요리 타이머, 계란 삶기 타이머, 반숙 시간, 라면 타이머, 파스타 삶는 시간, 만두 찌는 시간, 고구마 찌는 시간, 조리 시간">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f1f3f0">
   <link rel="canonical" href="https://yoritimer.com/">
   <link rel="icon" href="https://yoritimer.com/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" href="https://yoritimer.com/favicon.png" sizes="192x192">
@@ -31,7 +31,7 @@
   <script src="js/ads.js" defer></script>
   <script>window.SITE_ROOT = "./";</script>
 </head>
-<body class="home-page">
+<body class="home-page cards">
 <div class="container">
   <header class="site-head">
     <h1><a class="brand" href="./" aria-current="page"><span class="brand-mark"><img src="./logo.png" alt="" width="21" height="26"></span>요리 타이머</a></h1>
@@ -44,7 +44,7 @@
       <h2>어떤 요리를 하세요?</h2>
       <a class="more-link" href="./custom/">직접 설정</a>
     </div>
-    <div class="chips" id="chips">
+    <nav class="pick" id="chips" aria-label="음식 선택"><div class="pick-row">
       <a href="./egg/" data-food="egg">계란</a>
       <a href="./ramen/" data-food="ramen">라면</a>
       <a href="./pasta/" data-food="pasta">파스타</a>
@@ -52,7 +52,7 @@
       <a href="./potato/" data-food="potato">감자·고구마·밤</a>
       <a href="./veggie/" data-food="veggie">채소 데치기</a>
       <a href="./tea/" data-food="tea">차 우리기</a>
-    </div>
+    </div></nav>
     <div class="work" id="work"></div>
   </main>
   <div class="ad" data-ad="top"></div>
