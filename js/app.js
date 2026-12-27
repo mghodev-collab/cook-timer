@@ -562,6 +562,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     });
     var chips = nav.querySelectorAll("a"), go = $("#go");
     var food, opt, on, descEl;
+    var bagOpt; // 컵라면을 켜기 전에 고른 종류: 켜면 첫 시간(3분)을 고르고, 끄면 되돌림
     var minIn, secIn, nameIn, presetBtns = []; // 직접 설정 페이지에서만 사용
 
     function skipped(m) { return (opt.skip || []).indexOf(m.id) !== -1; }
@@ -570,6 +571,8 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       var m = (food.modifiers || []).filter(function (m) { return m[key] && on[m.id] && !skipped(m); })[0];
       return m ? m[key] : "";
     }
+    // 켜면 종류 이름 대신 시간으로 고르는 보정 (컵라면: 용기에 적힌 시간)
+    function byTime() { return (food.modifiers || []).filter(function (m) { return m.byTime && on[m.id] && !skipped(m); })[0]; }
     function compute() {
       if (minIn) return { sec: num(minIn, 180) * 60 + num(secIn, 59), rest: 0 };
       var sec = opt.seconds, key = food.id + "|" + opt.label;
@@ -583,6 +586,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       $("#dialTime").textContent = clock(c.sec + c.rest).replace(/^0/, "");
       $("#dialSub").textContent = c.my && !c.my.off ? "내 시간 · " + (c.rest ? "뜸 " + human(c.rest) + " 포함" : "기본 " + clock(c.base).replace(/^0/, ""))
         : c.rest ? "조리 " + human(c.sec) + " + 뜸 " + human(c.rest)
+        : byTime() ? byTime().name
         : diff ? human(opt.seconds) + (diff > 0 ? " + " : " − ") + human(Math.abs(diff))
         : food.title;
       $("#workHint").textContent = c.rest ? "불을 끌 때 한 번, 뜸까지 끝나면 다시 알려 드려요." : swap("hint") || food.hint || "";
@@ -647,22 +651,27 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       $("#workHint").textContent = "분은 180까지 넣을 수 있어요.";
       refreshCustom();
     }
-    function drawOptions(focus) {
-      var opts = $("#opts"), mods = $("#mods");
-      opts.textContent = ""; mods.textContent = "";
+    function drawChoices(focus) {
+      var opts = $("#opts"), cup = byTime();
+      opts.textContent = "";
       food.options.forEach(function (o) {
         var b = button("", null, function () { opt = o; drawOptions(true); });
-        var name = el("span", "opt-name", o.label);
+        var name = el("span", "opt-name", cup ? human(o.seconds + cup.seconds) : o.label);
         if (o === opt && o.desc) { descEl = el("small", null, swap("desc") || o.desc); name.appendChild(descEl); }
         b.appendChild(name);
-        b.appendChild(el("span", "opt-time", human(o.seconds + (o.rest || 0))));
+        if (!cup) b.appendChild(el("span", "opt-time", human(o.seconds + (o.rest || 0))));
         b.setAttribute("aria-pressed", o === opt ? "true" : "false");
         opts.appendChild(b);
         if (focus && o === opt) b.focus({ preventScroll: true });
       });
+    }
+    function drawOptions(focus) {
+      var mods = $("#mods");
+      mods.textContent = "";
+      drawChoices(focus);
       (food.modifiers || []).forEach(function (m) {
         if (skipped(m)) return;
-        mods.appendChild(modRow(m.label, (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds)), on[m.id], function (v) { on[m.id] = v; if (descEl) descEl.textContent = swap("desc") || opt.desc; refresh(); }));
+        mods.appendChild(modRow(m.label, m.small || (m.seconds > 0 ? "+" : "−") + human(Math.abs(m.seconds)), on[m.id], function (v) { on[m.id] = v; if (m.byTime) { if (v) { bagOpt = opt; opt = food.options[0]; } else opt = bagOpt || opt; drawChoices(); } else if (descEl) descEl.textContent = swap("desc") || opt.desc; refresh(); }));
       });
       refresh();
     }
@@ -709,7 +718,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     });
     go.addEventListener("click", function () {
       var c = compute(), n = 1, title;
-      var base = minIn ? "⏱️ " + (nameIn.value.trim() || "내 타이머") : food.emoji + " " + food.name + " · " + opt.label;
+      var base = minIn ? "⏱️ " + (nameIn.value.trim() || "내 타이머") : food.emoji + " " + food.name + " · " + (byTime() ? byTime().name + " " + human(c.sec) : opt.label);
       if (c.sec <= 0) return minIn.focus();
       title = base;
       while (timers.some(function (t) { return t.title === title; })) title = base + " " + (++n);
