@@ -355,6 +355,86 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     if (sec2 && sec2.getBoundingClientRect().top > window.innerHeight) sec2.scrollIntoView({ behavior: "smooth" });
   }
 
+  // ───────── 앱으로 설치: 설치할 수 있는 브라우저에서만 버튼을 보여 줌 ─────────
+  // { n: 끝난 타이머 횟수(3까지), x: 한 줄 안내를 닫았거나 설치 창에서 취소함, i: 설치할 수 있는 브라우저 }
+  var APP_KEY = "kitchen-timer:app:v1";
+  var refreshInstall = null; // tick이 부름
+  function readApp() { try { return JSON.parse(localStorage.getItem(APP_KEY)) || {}; } catch (e) { return {}; } }
+  function saveApp(a) { try { localStorage.setItem(APP_KEY, JSON.stringify(a)); } catch (e) {} }
+  function finished() {
+    var a = readApp();
+    if ((a.n || 0) < 3) { a.n = (a.n || 0) + 1; saveApp(a); }
+  }
+  function buildInstall() {
+    var wide = $("#appInstall"), main = $("main.home"), ask = null, row = null, sheet = null;
+    var ua = navigator.userAgent;
+    // 아이폰·아이패드(맥으로 표시됨)는 설치 창을 띄울 수 없어 순서를 안내. 카카오톡 같은 앱 안의 화면은 제외
+    var ios = (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) &&
+      /Version\/|CriOS\//.test(ua) && /Safari\//.test(ua) && !/KAKAOTALK|NAVER|DaumApps|Instagram|FBAN|FBAV|Line\//i.test(ua);
+    var app = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ask = e; var a = readApp(); if (!a.i) { a.i = true; saveApp(a); } refresh(); });
+    window.addEventListener("appinstalled", function () { ask = null; app = true; var a = readApp(); delete a.i; saveApp(a); refresh(); });
+    if (!wide) return;
+
+    function button(cls, text, fn) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; }
+    function dismiss() { var a = readApp(); a.x = true; saveApp(a); refresh(); }
+    function install() {
+      if (!ask) { openSheet(); return; } // 아이폰이거나, 취소한 뒤라 설치 창을 다시 띄울 수 없을 때는 순서를 안내
+      var e = ask;
+      ask = null; // 한 번만 쓸 수 있음. 취소해도 맨 아래 버튼은 남음
+      e.prompt();
+      e.userChoice.then(function (c) { if (c.outcome !== "accepted") dismiss(); else refresh(); });
+    }
+    function openSheet() {
+      if (!sheet) {
+        sheet = el("dialog", "app-sheet");
+        sheet.setAttribute("aria-labelledby", "appSheetTitle");
+        var h = el("h2", null, ios ? "홈 화면에 추가하기" : "메뉴에서 설치하기"), ol = el("ol");
+        h.id = "appSheetTitle";
+        (ios ? [["M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2", "공유 버튼 누르기", "안 보이면 ··· 버튼 안에 있어요"],
+         ["M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zM12 8v8M8 12h8", "\"홈 화면에 추가\" 누르기", "목록을 아래로 내리면 있어요"],
+         ["M5 12.5l4.5 4.5L19 7.5", "\"추가\" 누르기", "오른쪽 위에 있어요"]]
+          : [["M12 5h.01M12 12h.01M12 19h.01", "브라우저 메뉴 열기", "크롬은 오른쪽 위 점 세 개예요"],
+         ["M12 4v11M8 11l4 4 4-4M5 20h14", "\"설치\"가 들어간 메뉴 누르기", "\"홈 화면에 추가\"로 보일 수도 있어요"]]).forEach(function (s) {
+          var li = el("li"), i = el("i"), p = el("span", null, s[1]);
+          i.setAttribute("aria-hidden", "true");
+          i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + s[0] + '"/></svg>';
+          p.appendChild(el("small", null, s[2]));
+          li.appendChild(i); li.appendChild(p); ol.appendChild(li);
+        });
+        sheet.appendChild(h); sheet.appendChild(ol);
+        sheet.appendChild(el("p", null, "앱에서는 내 시간 기록이 새로 시작돼요.")); // 아이폰은 홈 화면 앱의 저장 공간이 사파리와 따로임
+        sheet.appendChild(button("app-btn app-wide", "확인", function () { sheet.close(); }));
+        sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.close(); }); // 바깥을 누르면 닫음
+        document.body.appendChild(sheet);
+      }
+      $("p", sheet).hidden = !ios || !Object.keys(mine.times).length;
+      if (!sheet.open) sheet.showModal();
+    }
+    function refresh() {
+      var a = readApp(), can = !app && (ios || !!ask);
+      wide.hidden = app || !(can || a.i); // 취소한 뒤에도 마음이 바뀌면 설치할 수 있게 남겨 둠
+      // 타이머가 돌거나 "어땠어요?"를 묻는 동안에는 끼어들지 않음. 한 번 나온 줄은 그대로 둠
+      var show = can && !a.x && (!!row || ((a.n || 0) >= 3 && !timers.length && !pendingAsks().length));
+      if (show && !row) {
+        row = el("aside", "app-row");
+        row.setAttribute("aria-label", "앱 설치 안내");
+        var ic = el("span", "app-ic"), img = el("img"), p = el("p", null, "앱으로 바로 열기");
+        img.src = (window.SITE_ROOT || "./") + "logo.png"; img.alt = ""; ic.appendChild(img);
+        p.appendChild(el("small", null, "주소창 없이 넓게 써요"));
+        var x = button("app-x", null, dismiss);
+        x.setAttribute("aria-label", "설치 안내 닫기");
+        row.appendChild(ic); row.appendChild(p); row.appendChild(button("app-btn", ios ? "추가" : "설치", install)); row.appendChild(x);
+        main.parentNode.insertBefore(row, main.nextSibling);
+      } else if (!show && row) { row.remove(); row = null; }
+      if (sheet && sheet.open && timers.some(function (t) { return t.done && !t.ack; })) sheet.close(); // 알람이 울리면 끄는 버튼을 가리지 않게
+    }
+    if (ios) wide.firstChild.data = "홈 화면에 추가 ";
+    wide.addEventListener("click", install);
+    refreshInstall = refresh;
+    refresh();
+  }
+
   function removeTimer(id) {
     sync();
     timers.forEach(function (t) { if (t.id === id) askLater(t); });
@@ -439,7 +519,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         if (rem > 0 && t.rest - rem <= 30) { restRing = true; if (first) notifyRest(t); }
       }
       if (!t.done && rem <= 0) {
-        t.done = true; t.endedAt = t.endAt; t.endAt = null; t.remaining = 0; t.doneAt = now; changed = true;
+        t.done = true; t.endedAt = t.endAt; t.endAt = null; t.remaining = 0; t.doneAt = now; changed = true; finished();
         notify(t);
       }
       if (t.done && !t.ack && now - (t.doneAt || now) > 60000) { t.ack = true; askLater(t); changed = true; } // 1분 후 자동 멈춤
@@ -463,6 +543,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       c.pauseBtn.disabled = t.done && t.ack;
     });
     if (changed) { save(); syncCards(); }
+    if (refreshInstall) refreshInstall();
     if (restRing) {
       beep();
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -1267,6 +1348,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   sync();
   dock = listEl ? null : buildDock();
   buildPicker();
+  buildInstall();
   // 개인정보처리방침의 "내 시간 기록 모두 지우기" (진행 중인 타이머는 그대로)
   (function () {
     var b = $("#mineClear"), msg = $("#mineClearMsg");

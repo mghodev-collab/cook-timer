@@ -1,0 +1,16 @@
+{
+  "name": "요리 타이머",
+  "short_name": "요리 타이머",
+  "description": "음식별 조리 시간을 고르고 바로 시작하는 요리 타이머",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f3f0",
+  "theme_color": "#f1f3f0",
+  "icons": [
+    { "src": "favicon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

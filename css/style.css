@@ -827,3 +827,27 @@ body.cards, .cards .container, .cards footer { background: var(--fill); }
 .cards .time-presets { gap: 4px; margin: 0 -4px; padding: 4px; border-radius: 18px; background: var(--fill); }
 .cards .time-presets button { min-height: 48px; background: none; }
 .cards .time-presets button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 1px rgba(31,36,32,.05), 0 2px 6px rgba(31,36,32,.12); }
+
+/* 앱으로 설치: 타이머 카드 아래 한 줄, 맨 아래 카드의 버튼, 아이폰 안내 */
+.app-btn { flex: none; min-width: 60px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--fill); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.app-btn[hidden], .app-sheet p[hidden] { display: none; }
+.app-wide { display: block; width: 100%; min-height: 52px; margin-top: 16px; }
+.app-wide small { display: inline-block; margin: 0 2px; color: var(--sub); font-size: .84rem; font-weight: 500; }
+.app-row { display: flex; align-items: center; box-sizing: border-box; min-height: 72px; margin: 14px 18px 0; padding: 8px 6px 8px 14px; border-radius: 20px; background: #fff; }
+.app-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 12px; border-radius: 12px; background: var(--green); }
+.app-ic img { width: auto; height: 27px; }
+.app-row p { flex: 1; min-width: 0; margin: 0 10px 0 0; color: var(--ink); font-size: .95rem; font-weight: 700; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
+.app-row small, .app-sheet small { display: block; color: var(--sub); font-size: .84rem; font-weight: 500; }
+.app-x { flex: none; position: relative; width: 44px; height: 48px; margin-left: 8px; padding: 0; border: 0; background: none; color: var(--sub); cursor: pointer; }
+.app-x::before, .app-x::after { content: ""; position: absolute; top: 23px; left: 15px; width: 14px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.app-x::after { transform: rotate(-45deg); }
+.app-sheet { box-sizing: border-box; width: 100%; max-width: 600px; margin: auto auto 0; padding: 24px 18px calc(18px + env(safe-area-inset-bottom)); border: 0; border-radius: 20px 20px 0 0; background: #fff; color: var(--ink); }
+.app-sheet::backdrop { background: rgba(20,24,20,.4); }
+.app-sheet h2 { margin: 0 0 10px; font-size: 1.2rem; letter-spacing: -.03em; }
+.app-sheet ol { margin: 0; padding: 0; list-style: none; }
+.app-sheet li { display: flex; align-items: center; gap: 12px; min-height: 64px; font-weight: 600; line-height: 1.4; }
+.app-sheet li + li { border-top: 1px solid var(--hair); }
+.app-sheet i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--fill); }
+.app-sheet svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-sheet p { margin: 8px 0 0; color: var(--sub); font-size: .88rem; }
+@media (max-width: 351px) { .app-ic { display: none; } }
