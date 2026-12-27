@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>차 우리는 시간 타이머 | 녹차 2분 · 홍차 3분 | 요리 타이머</title>
   <meta name="description" content="차 우리는 시간을 타이머로 맞추세요. 녹차 2분, 홍차·우롱차 3분, 허브티 5분까지 무료로 사용할 수 있습니다.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f1f3f0">
   <link rel="canonical" href="https://yoritimer.com/tea/">
   <link rel="icon" href="https://yoritimer.com/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" href="https://yoritimer.com/favicon.png" sizes="192x192">
@@ -69,7 +69,7 @@
   <script src="../js/ads.js" defer></script>
   <script>window.START_FOOD = "tea"; window.SITE_ROOT = "../";</script>
 </head>
-<body class="home-page">
+<body class="home-page cards">
 <div class="container">
   <header class="site-head">
     <a class="brand" href="../"><span class="brand-mark"><img src="../logo.png" alt="" width="21" height="26"></span>요리 타이머</a>
@@ -78,11 +78,11 @@
 
   <!-- 음식 메뉴·타이머·팁은 app.js가 foods.js를 읽어 채움 -->
   <main class="home">
-    <nav class="chips chips-row" id="chips" aria-label="음식 선택"></nav>
     <div class="food-title">
       <h1>차 우리는 시간 타이머</h1>
       <p>떫지 않고 향긋하게</p>
     </div>
+    <nav class="pick" id="chips" aria-label="음식 선택"><div class="pick-row"></div></nav>
     <div class="work" id="work"></div>
   </main>
 

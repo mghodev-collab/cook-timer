@@ -592,7 +592,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     if (page) FOODS.concat([{ id: CUSTOM_ID, name: "직접 설정" }]).forEach(function (f) {
       var a = el("a", null, f.name);
       a.href = root + f.id + "/"; a.dataset.food = f.id;
-      nav.appendChild(a);
+      ($(".pick-row", nav) || nav).appendChild(a);
     });
     var chips = nav.querySelectorAll("a"), go = $("#go"), fitPick = nav.classList.contains("pick") ? buildPick(nav, chips) : null;
     var food, opt, on, descEl;
@@ -736,7 +736,6 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       for (var i = 0; i < chips.length; i++) {
         if (chips[i].dataset.food === food.id) {
           chips[i].setAttribute("aria-current", page ? "page" : "true");
-          if (page) nav.scrollLeft = chips[i].offsetLeft - nav.offsetLeft - 60;
         } else chips[i].removeAttribute("aria-current");
       }
       if (fitPick) fitPick();

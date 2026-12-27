@@ -411,10 +411,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
   .panel { padding-top: 16px; }
 }
 /* 색 정리: 진한 초록 + 호박색 포인트 */
-:root { --green: #2e7d32; --green-dark: #1b5e20; --amber: #a35700; }
+:root { --green: #2e7d32; --green-dark: #1b5e20; }
 .hero { background: #2e7d32; }
 .start-btn { box-shadow: 0 4px 12px rgba(59,122,30,.24); }
-.choice-time, .summary strong { color: var(--amber); }
 /* 탭 이모지 색 원 (허브 카드와 같은 색) */
 .tab .tab-emoji { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #eef2ee; font-size: 19px; line-height: 1; }
 .tab .tab-emoji.c-egg { background: #fff1cf; }
@@ -747,8 +746,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 /* ───── 회색 바탕 + 흰 카드 (body.cards가 있는 페이지) ─────
    누르고 읽는 것은 모두 흰 카드 위에. 초록은 고른 것·누를 것에만 */
 body.cards, .cards .container, .cards footer { background: var(--fill); }
-.cards .site-head { background: none; border-bottom: 0; border-image: none; }
-.cards .home { padding-top: 4px; }
+.cards .site-head { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 5px; background: none; border-image-source: linear-gradient(#d5dad2, #d5dad2); } /* 선까지 56px */
+.cards .home { padding-top: 8px; }
 .cards .home-top { margin-bottom: 8px; }
 .cards .home-top h2 { font-size: 1.6rem; }
 .cards .home-top .more-link { flex: none; white-space: nowrap; }
@@ -806,8 +805,25 @@ body.cards, .cards .container, .cards footer { background: var(--fill); }
   .cards .times-row:last-of-type:nth-of-type(odd) ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; }
 }
 @media (min-width: 560px) {
-  .cards .home { padding-top: 10px; }
+  .cards .home { padding-top: 14px; }
   .cards .times { grid-template-columns: repeat(3, 1fr); }
   .cards .times-row:last-of-type:nth-of-type(3n+1) { grid-column: 1 / -1; }
   .cards .times-row:last-of-type:nth-of-type(3n+1) ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; }
 }
+
+/* 음식·직접 설정 페이지: 글과 표도 흰 카드로 */
+.cards .food-title { margin: 4px 0 12px; }
+.cards .food-title p { color: #4f594f; }
+.cards .guide { margin: 14px 18px 0; padding: 22px 18px; border-radius: 20px; background: #fff; }
+.cards .guide > :last-child { margin-bottom: 0; }
+.cards .guide .note, .cards .egg-fig { background: var(--fill); }
+.cards .guide .quick-links ul { margin-bottom: 14px; }
+.cards .time-table td { word-break: keep-all; }
+.cards .time-table td:first-child:nth-last-child(2) { width: 42%; white-space: normal; } /* 두 칸짜리 표: 첫 칸도 줄바꿈 */
+
+/* 직접 설정: 입력칸은 테두리, 시간 버튼은 선택지와 같은 회색 홈 */
+.cards .time-form { margin-top: 4px; }
+.cards .time-field, .cards .time-name { border: 1px solid #87927f; }
+.cards .time-presets { gap: 4px; margin: 0 -4px; padding: 4px; border-radius: 18px; background: var(--fill); }
+.cards .time-presets button { min-height: 48px; background: none; }
+.cards .time-presets button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 1px rgba(31,36,32,.05), 0 2px 6px rgba(31,36,32,.12); }

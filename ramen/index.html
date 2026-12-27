@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>라면 끓이는 시간 타이머 | 꼬들면 3분 30초 · 기본 4분 30초 | 요리 타이머</title>
   <meta name="description" content="라면 끓이는 시간을 타이머로 맞추세요. 꼬들면 3분 30초, 기본 4분 30초, 컵라면 3·4·5분까지 설치 없이 무료.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f1f3f0">
   <link rel="canonical" href="https://yoritimer.com/ramen/">
   <link rel="icon" href="https://yoritimer.com/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" href="https://yoritimer.com/favicon.png" sizes="192x192">
@@ -69,7 +69,7 @@
   }
   </script>
 </head>
-<body class="home-page">
+<body class="home-page cards">
 <div class="container">
   <header class="site-head">
     <a class="brand" href="../"><span class="brand-mark"><img src="../logo.png" alt="" width="21" height="26"></span>요리 타이머</a>
@@ -78,11 +78,11 @@
 
   <!-- 음식 메뉴·타이머·팁은 app.js가 foods.js를 읽어 채움 -->
   <main class="home">
-    <nav class="chips chips-row" id="chips" aria-label="음식 선택"></nav>
     <div class="food-title">
       <h1>라면 끓이는 시간 타이머</h1>
       <p>꼬들면부터 푹 익힌 면까지 취향대로</p>
     </div>
+    <nav class="pick" id="chips" aria-label="음식 선택"><div class="pick-row"></div></nav>
     <div class="work" id="work"></div>
   </main>
 
