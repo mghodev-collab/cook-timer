@@ -622,12 +622,16 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .dock-time { flex: none; font-size: 1.75rem; line-height: 1.1; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .dock .paused .dock-time { color: #6d776e; }
 .dock .done .dock-time { color: var(--red); }
-.dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 18px 14px; touch-action: none; }
+.dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 18px 12px; touch-action: none; }
 .dock-bar::before { content: ""; position: absolute; z-index: -1; top: -14px; left: 0; right: 0; height: 32px; cursor: pointer; } /* 화살표 둘레의 보이지 않는 손잡이: 바로 위의 글이 대신 눌리지 않게 */
+.dock-bar .pill { min-height: 58px; }
+/* 화살표가 있을 때: 누르는 높이 48px(막대 안 34 + 밖 14), 화살표와 버튼 사이를 벌림 */
+.dock-bar:has(> .solo) { padding-top: 34px; }
+.dock-bar:has(> .solo)::before { height: 48px; }
 .dock .dock-open { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0; background: none; text-align: left; }
 /* 타이머가 하나일 때: 위로 펼칠 수 있다는 화살표 */
-.dock-open.solo::before, .dock-open.solo::after { content: ""; position: absolute; top: 7px; left: 50%; width: 16px; height: 4px; border-radius: 2px; background: #7c877a; }
-.dock-open.solo::before { margin-left: -15px; transform: rotate(-14deg); }
+.dock-open.solo::before, .dock-open.solo::after { content: ""; position: absolute; top: 14px; left: 50%; width: 18px; height: 5px; border-radius: 3px; background: #7c877a; }
+.dock-open.solo::before { margin-left: -17px; transform: rotate(-14deg); }
 .dock-open.solo::after { margin-left: -1px; transform: rotate(14deg); }
 .dock.ringing .solo::before, .dock.ringing .solo::after { background: #fff; }
 .dock-name { min-width: 0; font-size: .95rem; font-weight: 700; line-height: 1.35; }

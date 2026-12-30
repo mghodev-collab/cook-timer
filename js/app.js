@@ -1167,9 +1167,9 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     // 막대의 버튼이 막 바뀐 순간에 눌린 것은 무시 (알람 끄기를 두 번 누르거나, 누르려는 순간 다른 알람이 울릴 때)
     var guard = 0, rang = null;
     bar.addEventListener("click", function (e) { if (Date.now() < guard) { e.stopPropagation(); e.preventDefault(); } }, true);
-    // 막대 위쪽 띠(화살표 둘레, 막대 밖 14px까지)를 눌러도 목록이 열림. 버튼 사이 빈 곳은 제외
+    // 막대 위쪽 띠(화살표 둘레, 막대 밖 14px까지, 첫 줄보다 위)를 눌러도 목록이 열림. 버튼 사이 빈 곳은 제외
     bar.addEventListener("click", function (e) {
-      if (e.target === bar && order.length && !lift && !closing && Date.now() >= guard && e.clientY - bar.getBoundingClientRect().top < 18) slide(true);
+      if (e.target === bar && order.length && !lift && !closing && Date.now() >= guard && e.clientY < bar.firstElementChild.getBoundingClientRect().top) slide(true);
     });
     function drawBar() {
       var t = order[0], next = order[1], news = fresh(), ringing = t.done && !t.ack;
