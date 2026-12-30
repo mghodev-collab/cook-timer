@@ -828,6 +828,17 @@ body.cards, .cards .container, .cards footer { background: var(--fill); }
 .cards .time-presets button { min-height: 48px; background: none; }
 .cards .time-presets button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 1px rgba(31,36,32,.05), 0 2px 6px rgba(31,36,32,.12); }
 
+/* 가이드·소개·개인정보 페이지: 글은 흰 카드, 그 안의 묶음은 회색 홈 */
+.cards .page-title { padding-top: 12px; }
+.cards .page-title + .guide, .cards .page-title.quiet + .guide { padding-top: 22px; }
+.cards .guide .guide-cards, .cards .guide .story-points { background: var(--fill); }
+.cards .guide .guide-cards { padding: 4px 14px; }
+.cards .guide .guide-cards a { padding-right: 22px; }
+.cards .guide .guide-cards li + li, .cards .guide .story-points li + li { border-top-color: #dde1da; }
+.cards .page-title.quiet h1 { color: #4f594f; }
+@media (min-width: 560px) { .cards .page-title { padding-top: 18px; } }
+@media (max-width: 520px) { .cards .time-table.stack td:first-child { width: auto; } } /* 폰에서 세로로 묶은 표: 첫 칸도 한 줄 전체 */
+
 /* 앱으로 설치: 타이머 카드 아래 한 줄, 맨 아래 카드의 버튼, 아이폰 안내 */
 .app-btn { flex: none; min-width: 60px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--fill); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
 .app-btn[hidden], .app-sheet p[hidden] { display: none; }
