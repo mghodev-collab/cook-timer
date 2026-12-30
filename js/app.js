@@ -204,7 +204,7 @@
     }
     var cur = tabNav.querySelector(".tab.active");
     if (cur) tabNav.scrollLeft = cur.offsetLeft - 16;
-    if (updateHash && history.replaceState) history.replaceState(null, "", "#" + id);
+    if (updateHash && history.replaceState) history.replaceState(history.state, "", "#" + id);
     if (id === CUSTOM_ID) renderCustom(); else renderFood(findFood(id));
   }
 
@@ -565,6 +565,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       : BASE_TITLE;
     setWakeLock(running > 0 || ringing);
     if (dock) dock.update();
+    guardBack();
   }
 
   var clearDone = $("#clearDone") || el("button");
@@ -623,6 +624,39 @@ if (sec <= 0) { $("#cMin").focus(); return; }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") tick();
   });
+
+  // ───────── 설치한 앱에서 뒤로 가기로 꺼지기 전에 한 번 알림 ─────────
+  // 꺼지면 알람을 울릴 수 없음. 타이머가 도는 동안 기록을 한 칸 더 쌓아 두고, 뒤로 가기로 그 칸이 빠지면 안내함.
+  // 일반 브라우저에서는 뒤로 가기를 건드리지 않음
+  var backHold = !!(history.state && history.state.hold), backTold = false, backHere = "", backNote = null;
+  function guardBack() {
+    if (!(navigator.standalone === true || matchMedia("(display-mode: standalone)").matches)) return;
+    var run = timers.some(function (t) { return t.endAt && !t.done; });
+    if (!run) hideBackNote();
+    if (backHold) {
+      backHere = location.href;
+      if (!run) { backHold = false; history.back(); } // 다 끝났으면 쌓아 둔 칸을 빼서, 뒤로 가기 한 번에 꺼지게 되돌림
+    } else if (run && !backTold && !(window.navigation ? navigation.canGoBack : history.length > 1)) {
+      backHold = true; backHere = location.href;
+      history.pushState({ hold: 1 }, "");
+    }
+  }
+  function hideBackNote() { if (backNote) { backNote.remove(); backNote = null; } }
+  window.addEventListener("popstate", function () {
+    if (!backHere || (history.state && history.state.hold)) return;
+    history.replaceState(history.state, "", backHere); // 보고 있던 음식 그대로
+    backHere = "";
+    if (!backHold) return;
+    backHold = false; backTold = true;
+    hideBackNote();
+    backNote = el("div", "back-note");
+    backNote.setAttribute("role", "alert");
+    backNote.appendChild(el("strong", null, "앱을 끄면 알람이 안 울려요"));
+    backNote.appendChild(el("span", null, "홈 버튼으로 나가면 울려요. 뒤로 가기를 한 번 더 누르면 꺼져요."));
+    document.body.appendChild(backNote);
+  });
+  // 화면을 다시 만지면 계속 쓰는 것으로 보고 안내를 지우고 다시 준비함
+  document.addEventListener("click", function () { if (backTold) { backTold = false; hideBackNote(); guardBack(); } }, true);
 
   // ───────── 타이머 고르기 (허브와 음식 페이지, #work가 있을 때만) ─────────
   function plain(title) { return title.replace(/^\S+\s/, ""); } // 맨 앞 이모지 제거
@@ -837,7 +871,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // 새 탭으로 열기는 그대로
       e.preventDefault();
       pick(a.dataset.food);
-      if (history.replaceState) history.replaceState(null, "", "#" + food.id);
+      if (history.replaceState) history.replaceState(history.state, "", "#" + food.id);
     });
     go.addEventListener("click", function () {
       var c = compute(), n = 1, title;
@@ -856,7 +890,7 @@ if (sec <= 0) { $("#cMin").focus(); return; }
         if (dock) dock.root.inert = false;
       }, 900);
     });
-    if (!page) window.addEventListener("hashchange", function () { pick(location.hash.slice(1)); });
+    if (!page) window.addEventListener("hashchange", function () { if (location.hash.slice(1) !== food.id) pick(location.hash.slice(1)); });
 
     if (page !== CUSTOM_ID) redrawPicker = function () { drawOptions(); };
     pick(page || location.hash.slice(1));

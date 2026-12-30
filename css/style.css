@@ -868,3 +868,8 @@ body.cards, .cards .container, .cards footer { background: var(--fill); }
 .tap :focus-visible:not(input), .tap :focus-visible::before { outline: 0 !important; }
 button, summary, .site-head, .home-top, .food-title, .qa h2, .pick, .work, .dock, .app-row { -webkit-user-select: none; user-select: none; }
 input { -webkit-user-select: text; user-select: text; }
+
+/* 설치한 앱에서 뒤로 가기를 눌렀을 때의 안내 (app.js guardBack) */
+.back-note { position: fixed; z-index: 62; left: 14px; right: 14px; bottom: calc(max(var(--dock, 0px), env(safe-area-inset-bottom)) + 14px); box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: 14px 18px; border-radius: 16px; background: var(--ink); color: #fff; font-size: .93rem; line-height: 1.45; word-break: keep-all; box-shadow: 0 6px 20px rgba(31,36,32,.25); pointer-events: none; }
+.back-note strong, .back-note span { display: block; }
+.back-note strong { font-size: 1.05rem; }
