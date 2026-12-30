@@ -612,7 +612,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 
 /* 진행 중 타이머: 화면 아래에 붙는 막대와 펼친 목록 (app.js buildDock) */
 .dock-shade { position: fixed; inset: 0; z-index: 60; background: rgba(20,24,20,.4); }
-.dock { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-width: 600px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); border-radius: 20px 20px 0 0; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(31,36,32,.07), 0 -8px 30px rgba(31,36,32,.13); overflow: hidden; -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: transform .2s ease-out; }
+.dock { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-width: 600px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); border-radius: 20px 20px 0 0; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(31,36,32,.07), 0 -8px 30px rgba(31,36,32,.13); -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: transform .2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
 .has-dock { padding-bottom: var(--dock, 90px); }
 .has-dock .to-top { bottom: calc(var(--dock, 90px) + 14px); }
@@ -623,6 +623,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .dock .paused .dock-time { color: #6d776e; }
 .dock .done .dock-time { color: var(--red); }
 .dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 18px 14px; touch-action: none; }
+.dock-bar::before { content: ""; position: absolute; z-index: -1; top: -14px; left: 0; right: 0; height: 32px; cursor: pointer; } /* 화살표 둘레의 보이지 않는 손잡이: 바로 위의 글이 대신 눌리지 않게 */
 .dock .dock-open { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0; background: none; text-align: left; }
 /* 타이머가 하나일 때: 위로 펼칠 수 있다는 화살표 */
 .dock-open.solo::before, .dock-open.solo::after { content: ""; position: absolute; top: 7px; left: 50%; width: 16px; height: 4px; border-radius: 2px; background: #7c877a; }
@@ -678,7 +679,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .dock .ask-btns .pill { min-height: 48px; padding: 0 4px; font-size: .95rem; letter-spacing: -.02em; }
 .sheet-ask { box-sizing: border-box; min-height: 125px; }
 .dock-say { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.dock-sheet { max-height: 76vh; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 14px; }
+.dock-sheet { max-height: 76vh; overflow-y: auto; border-radius: inherit; overscroll-behavior: contain; padding: 0 18px 14px; }
 .sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 78px; padding: 30px 0 4px; background: #fff; font-size: 1.1rem; touch-action: none; }
 /* 아래 화살표 모양 손잡이 */
 .dock .sheet-grip { position: absolute; top: 0; left: 50%; width: 140px; height: 32px; margin-left: -70px; padding: 0; background: none; cursor: default; }
@@ -862,3 +863,8 @@ body.cards, .cards .container, .cards footer { background: var(--fill); }
 .app-sheet svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .app-sheet p { margin: 8px 0 0; color: var(--sub); font-size: .88rem; }
 @media (max-width: 351px) { .app-ic { display: none; } }
+
+/* 누르는 곳: 손가락·마우스로 쓸 때 초점 테두리를 숨기고(키보드로 쓰면 보임), 글자가 긁히지 않게. 읽는 글은 그대로 복사됨 */
+.tap :focus-visible:not(input), .tap :focus-visible::before { outline: 0 !important; }
+button, summary, .site-head, .home-top, .food-title, .qa h2, .pick, .work, .dock, .app-row { -webkit-user-select: none; user-select: none; }
+input { -webkit-user-select: text; user-select: text; }

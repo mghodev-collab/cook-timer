@@ -5,6 +5,14 @@
   var STORAGE_KEY = "kitchen-timer:v1";
   var CUSTOM_ID = "custom";
 
+  // 초점 테두리는 키보드로 쓸 때만 보여 줌 (손가락·마우스로 누르면 html.tap이 붙어 숨김)
+  var html = document.documentElement;
+  html.classList.add("tap");
+  document.addEventListener("pointerdown", function () { html.classList.add("tap"); }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" || (/^(Arrow|Enter$|Escape$| $)/.test(e.key) && e.target.tagName !== "INPUT")) html.classList.remove("tap");
+  }, true);
+
   // ───────── helpers ─────────
   function $(sel, root) { return (root || document).querySelector(sel); }
   function el(tag, cls, text) {
@@ -1125,6 +1133,10 @@ if (sec <= 0) { $("#cMin").focus(); return; }
     // 막대의 버튼이 막 바뀐 순간에 눌린 것은 무시 (알람 끄기를 두 번 누르거나, 누르려는 순간 다른 알람이 울릴 때)
     var guard = 0, rang = null;
     bar.addEventListener("click", function (e) { if (Date.now() < guard) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // 막대 위쪽 띠(화살표 둘레, 막대 밖 14px까지)를 눌러도 목록이 열림. 버튼 사이 빈 곳은 제외
+    bar.addEventListener("click", function (e) {
+      if (e.target === bar && order.length && !lift && !closing && Date.now() >= guard && e.clientY - bar.getBoundingClientRect().top < 18) slide(true);
+    });
     function drawBar() {
       var t = order[0], next = order[1], news = fresh(), ringing = t.done && !t.ack;
       if (!ringing) drawAsk(); // 알람이 울리는 동안에는 알람 끄기만
