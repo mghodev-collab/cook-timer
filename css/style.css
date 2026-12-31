@@ -425,7 +425,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .tab .tab-emoji.c-tea { background: #e8f1d2; }
 .tab .tab-emoji.c-custom { background: #e6e9f2; }
 /* 상단 메뉴 + 짙은 초록 */
-:root { --logo: #3da33a; --green: #1f7f1e; --green-dark: #126512; --green-soft: #e9f5e9; }
+:root { --logo: linear-gradient(#4fd84f, #159243); --green: #1f7f1e; --green-dark: #126512; --green-soft: #e9f5e9; }
 .hero { background: #234534; }
 .hero.has-menu { text-align: left; padding-bottom: 0; border-radius: 0; }
 .top-menu { display: flex; gap: 22px; margin: 10px -18px 0; padding: 0 18px; border-top: 1px solid rgba(255,255,255,.2); }
@@ -850,7 +850,7 @@ body.cards, .cards .container, .cards footer { background: var(--fill); }
 .app-wide { display: block; width: 100%; min-height: 52px; margin-top: 16px; }
 .app-wide small { display: inline-block; margin: 0 2px; color: var(--sub); font-size: .84rem; font-weight: 500; }
 .app-row { display: flex; align-items: center; box-sizing: border-box; min-height: 72px; margin: 14px 18px 0; padding: 8px 6px 8px 14px; border-radius: 20px; background: #fff; }
-.app-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 12px; border-radius: 12px; background: var(--green); }
+.app-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 12px; border-radius: 12px; background: var(--logo); }
 .app-ic img { width: auto; height: 27px; }
 .app-row p { flex: 1; min-width: 0; margin: 0 10px 0 0; color: var(--ink); font-size: .95rem; font-weight: 700; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
 .app-row small, .app-sheet small { display: block; color: var(--sub); font-size: .84rem; font-weight: 500; }
