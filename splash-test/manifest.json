@@ -1,5 +1,0 @@
-{ "name":"로고 시험","short_name":"로고 시험","id":"./splash-test","start_url":"./","scope":"./","display":"standalone","background_color":"#f1f2f5","theme_color":"#f1f2f5","icons":[
-{"src":"t192.png","sizes":"192x192","type":"image/png"},
-{"src":"t512.png","sizes":"512x512","type":"image/png"},
-{"src":"t1024.png","sizes":"1024x1024","type":"image/png","purpose":"maskable"},
-{"src":"t334.png","sizes":"334x334","type":"image/png","purpose":"maskable"}]}
