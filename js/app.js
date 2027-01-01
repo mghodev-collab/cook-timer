@@ -87,7 +87,8 @@
     try {
       raw = localStorage.getItem(STORAGE_KEY);
       if (raw === lastRaw) return;
-      saved = JSON.parse(raw) || [];
+      saved = JSON.parse(raw);
+      if (!Array.isArray(saved)) saved = []; // 저장 내용이 깨져도 화면은 나오게
     } catch (e) { return; }
     lastRaw = raw;
     timers.forEach(function (t) { mine[t.id] = t; });
@@ -109,7 +110,7 @@
       if (raw === mineRaw) return false;
       mineRaw = raw;
       var m = JSON.parse(raw) || {};
-      mine = { ask: m.ask || [], times: m.times || {} };
+      mine = { ask: Array.isArray(m.ask) ? m.ask : [], times: m.times || {} };
     } catch (e) { mine = { ask: [], times: {} }; }
     return true;
   }
