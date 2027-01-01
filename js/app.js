@@ -47,16 +47,72 @@
   }
   // 소리가 막혀 있으면 풀어 달라고 요청하고, 바로 풀렸을 때만 울림 (밀린 소리가 한꺼번에 나지 않게)
   var resuming = false;
-  function beep() {
-    if (!audioCtx || resuming) return;
-    if (audioCtx.state === "running") { sound(); return; }
-    var asked = Date.now();
+  function awake() { // 지금 소리를 낼 수 있으면 true. 막혀 있으면 풀어 달라고 요청만 하고, 울리는 중이면 다음 tick이 다시 시도
+    if (!audioCtx || resuming) return false;
+    if (audioCtx.state === "running") return true;
     resuming = true;
-    audioCtx.resume().then(function () {
-      resuming = false;
-      if (Date.now() - asked < 1500) sound();
-    }, function () { resuming = false; });
+    audioCtx.resume().then(function () { resuming = false; }, function () { resuming = false; });
+    return false;
   }
+  // 알람 소리 (sounds/ 안의 파일, 설정 페이지에서 고름). 고른 것 하나만 불러오고, 못 불러오면 아래 sound()로 울림
+  var SOUND_KEY = "kitchen-timer:sound:v1";
+  var SOUNDS = [["beeps", "전자음"], ["timer", "타이머"], ["nudge", "톡톡"], ["drip", "물방울"], ["awaken", "기상"]]; // 설정에 보이는 순서
+  var SOUND_DEFAULT = "beeps"; // 아직 안 골랐을 때
+  var SOUND_DIR = new URL("../sounds/", document.currentScript.src).href;
+  var buffers = {}, loading = {}, ringer = null;
+  function soundId() {
+    var id = null;
+    try { id = localStorage.getItem(SOUND_KEY); } catch (e) {}
+    return SOUNDS.some(function (s) { return s[0] === id; }) ? id : SOUND_DEFAULT;
+  }
+  function loadSound(id) {
+    var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (buffers[id]) return Promise.resolve(buffers[id]);
+    if (!loading[id]) {
+      loading[id] = (Off && window.fetch ? fetch(SOUND_DIR + id + ".mp3") : Promise.reject()).then(function (r) {
+        if (!r.ok) throw 0;
+        return r.arrayBuffer();
+      }).then(function (data) {
+        return new Promise(function (ok, no) { new Off(1, 44100, 44100).decodeAudioData(data, ok, no); });
+      }).then(function (b) { return (buffers[id] = b); });
+      loading[id].catch(function () { loading[id] = null; }); // 다음에 다시 시도
+    }
+    return loading[id];
+  }
+  // 소리를 냄. 정한 시간이 지나면 화면이 멈춰 있어도 스스로 끝남
+  function playSound(buf, sec) {
+    var s = audioCtx.createBufferSource(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+    s.buffer = buf; s.loop = sec > buf.duration;
+    s.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(1, t + sec - 0.3); g.gain.linearRampToValueAtTime(0, t + sec);
+    s.start(t); s.stop(t + sec);
+    var me = { stop: function () { // 뚝 끊기지 않게 아주 짧게 줄임
+      var n = audioCtx.currentTime;
+      g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(1, n); g.gain.linearRampToValueAtTime(0, n + 0.04);
+      try { s.stop(n + 0.05); } catch (e) {}
+    } };
+    s.onended = function () { me.ended = true; };
+    return me;
+  }
+  function hush() { if (ringer) { ringer.stop(); ringer = null; } }
+  // 끝난 타이머가 울리는 동안 tick이 1.5초마다 부름. 파일 소리는 이어서 반복되므로 처음 한 번만 켬
+  function ring() {
+    if (!awake() || (ringer && ringer.alarm && !ringer.ended)) return;
+    var id = soundId();
+    if (!buffers[id]) { loadSound(id).catch(function () {}); sound(); return; }
+    hush();
+    ringer = playSound(buffers[id], 62); // 1분 뒤 자동 멈춤과 맞춤
+    ringer.alarm = true;
+  }
+  // 뜸 시작 알림: 한 번만 짧게
+  function beep() {
+    if (!awake()) return;
+    var id = soundId();
+    if (!buffers[id]) { loadSound(id).catch(function () {}); sound(); return; }
+    hush();
+    ringer = playSound(buffers[id], Math.min(4, buffers[id].duration));
+  }
+  // 소리 파일을 못 불러왔을 때(인터넷이 끊겼을 때) 쓰는 기본 삑 소리
   function sound() {
     var t0 = audioCtx.currentTime;
     [0, 0.25, 0.5].forEach(function (d) {
@@ -174,6 +230,7 @@
   var added = null; // 이 탭에서 방금 켠 타이머 { id, until }: 막대에 이름이 안 보일 때 잠깐 알려 줌
   function addTimer(food, title, sec, rest, my) {
     unlockAudio();
+    loadSound(soundId()).catch(function () {}); // 끝날 때 바로 울리게 미리 불러옴
     askNotify();
     sync();
     timers.unshift({
@@ -249,7 +306,7 @@
       var a = readApp(), can = !app && (ios || !!ask);
       wide.hidden = app || !(can || a.i); // 취소한 뒤에도 마음이 바뀌면 설치할 수 있게 남겨 둠
       // 타이머가 돌거나 "어땠어요?"를 묻는 동안에는 끼어들지 않음. 한 번 나온 줄은 그대로 둠
-      var show = can && !a.x && (!!row || ((a.n || 0) >= 3 && !timers.length && !pendingAsks().length));
+      var show = can && main && !a.x && (!!row || ((a.n || 0) >= 3 && !timers.length && !pendingAsks().length));
       if (show && !row) {
         row = el("aside", "app-row");
         row.setAttribute("aria-label", "앱 설치 안내");
@@ -299,6 +356,7 @@
   }
 
   var lastBeep = 0;
+  var hushTry = null; // 설정 페이지에서 들어 보던 소리를 멈춤
   function tick() {
     sync();
     if (readMine() && redrawPicker) redrawPicker();
@@ -322,13 +380,15 @@
     if (changed) save();
     if (refreshInstall) refreshInstall();
     if (restRing) {
-      beep();
+      if (!ringing) beep();
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     }
     if (ringing && now - lastBeep > 1500) {
-      lastBeep = now; beep();
+      if (hushTry) hushTry();
+      lastBeep = now; ring();
       if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
     }
+    if (!ringing && ringer && ringer.alarm) hush(); // 알람을 끄면 바로 조용하게
         document.title = ringing ? "⏰ 완료! · 요리 타이머"
       : soonest ? clock(soonest.rem) + " · " + soonest.t.title.replace(/^\S+\s/, "")
       : BASE_TITLE;
@@ -460,7 +520,7 @@
     work.innerHTML =
       '<div class="dial"><svg viewBox="8 5 184 228" aria-hidden="true"><path d="M100 7C53 7 11 79 11 138a89 92 0 0 0 178 0C189 79 147 7 100 7Z"/></svg>' +
       '<div class="dial-text" aria-live="polite"><b id="dialTime"></b><small id="dialSub"></small></div></div>' +
-      '<div><div class="opts" id="opts" role="group" aria-label="종류 선택"></div><div id="mods"></div>' +
+      '<div><div class="opts" id="opts" role="group" aria-label="종류 선택"></div><div id="mods"></div><a class="mod sound-row" href="' + root + 'settings/"><span>알람 소리<small>안 들리면 설정에서 확인해 보세요</small></span><span class="row-go">설정</span></a>' +
       '<button type="button" class="go" id="go">타이머 시작</button><p class="work-hint" id="workHint"></p></div>';
     // 음식 페이지의 메뉴는 foods.js에서 자동으로 만듦 (허브는 HTML에 있음)
     if (page) FOODS.concat([{ id: CUSTOM_ID, name: "직접 설정" }]).forEach(function (f) {
@@ -1141,7 +1201,59 @@
   dock = buildDock();
   buildPicker();
   buildInstall();
-  // 개인정보처리방침의 "내 시간 기록 모두 지우기" (진행 중인 타이머는 그대로)
+  // 설정 페이지: 알람 소리 고르기(#soundList), 지금 소리 이름(#soundName), 들어 보기(#soundTest)
+  (function () {
+    var list = $("#soundList"), name = $("#soundName"), test = $("#soundTest"), hint = $("#soundHint"), idle = hint && hint.textContent, trying = null, tries = 0;
+    if (!list && !test) return;
+    function quiet() {
+      tries++;
+      if (trying) { trying.stop(); trying = null; }
+      if (test) { test.textContent = "들어 보기"; test.setAttribute("aria-pressed", "false"); hint.textContent = idle; }
+    }
+    function listen(id) {
+      quiet();
+      if (timers.some(function (t) { return t.done && !t.ack; })) return; // 진짜 알람이 울리는 중
+      unlockAudio();
+      var my = tries, len = list ? 5 : 15; // 설정에서는 들으면서 볼륨을 맞출 시간을 줌
+      if (test) { test.textContent = "멈추기"; test.setAttribute("aria-pressed", "true"); }
+      loadSound(id).then(function (b) {
+        return audioCtx.resume().then(function () {
+          if (my !== tries) return;
+          trying = playSound(b, len);
+          if (hint) hint.textContent = "작게 들리면 볼륨을 키우세요"; // 소리가 나는 동안에만
+          setTimeout(function () { if (my === tries) quiet(); }, len * 1000);
+        });
+      }).catch(function () {
+        if (my !== tries) return;
+        quiet();
+        $("#soundMsg").textContent = "소리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
+      });
+      $("#soundMsg").textContent = "";
+    }
+    function show() {
+      var id = soundId();
+      if (name) name.textContent = SOUNDS.filter(function (s) { return s[0] === id; })[0][1];
+      if (list) [].forEach.call(list.querySelectorAll("input"), function (i) { i.checked = i.value === id; });
+    }
+    if (list) SOUNDS.forEach(function (s) {
+      var lab = el("label"), input = el("input");
+      input.type = "radio"; input.name = "sound"; input.value = s[0]; input.autocomplete = "off";
+      lab.appendChild(el("span", null, s[1])); lab.appendChild(input);
+      // 이미 고른 소리도 다시 누르면 들려줌
+      input.addEventListener("click", function () {
+        try { localStorage.setItem(SOUND_KEY, s[0]); } catch (e) {}
+        listen(s[0]);
+      });
+      list.appendChild(lab);
+    });
+    if (test) test.addEventListener("click", function () { if (test.getAttribute("aria-pressed") === "true") quiet(); else listen(soundId()); });
+    window.addEventListener("pagehide", quiet);
+    window.addEventListener("pageshow", show); // 소리를 고르고 뒤로 왔을 때
+    window.addEventListener("storage", show);
+    show();
+    hushTry = quiet;
+  })();
+  // 개인정보처리방침과 설정의 "내 시간 기록 모두 지우기" (진행 중인 타이머는 그대로)
   (function () {
     var b = $("#mineClear"), msg = $("#mineClearMsg");
     if (!b) return;
@@ -1156,7 +1268,7 @@
     });
     readMine(); redrawPicker();
   })();
-  if (timers.some(function (t) { return t.endAt; })) unlockAudio(); // 다른 페이지에서 켠 타이머도 울리게 미리 준비
+  if (timers.some(function (t) { return t.endAt; })) { unlockAudio(); loadSound(soundId()).catch(function () {}); } // 다른 페이지에서 켠 타이머도 울리게 미리 준비
   tick();
   // 뒤로 가기로 돌아왔을 때, 다른 페이지에서 바뀐 타이머를 다시 읽음
   window.addEventListener("pageshow", function (e) {

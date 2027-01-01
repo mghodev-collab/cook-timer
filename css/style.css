@@ -879,3 +879,29 @@ input { -webkit-user-select: text; user-select: text; }
 .back-note { position: fixed; z-index: 62; left: 14px; right: 14px; bottom: calc(max(var(--dock, 0px), env(safe-area-inset-bottom)) + 14px); box-sizing: border-box; max-width: 480px; margin: 0 auto; padding: 14px 18px; border-radius: 16px; background: var(--ink); color: #fff; font-size: .93rem; line-height: 1.45; word-break: keep-all; box-shadow: 0 6px 20px rgba(31,36,32,.25); pointer-events: none; }
 .back-note strong, .back-note span { display: block; }
 .back-note strong { font-size: 1.05rem; }
+
+/* 설정: 상단 톱니바퀴, 타이머 카드의 "알람 소리" 줄, 설정 페이지(settings/) */
+.site-nav .set-link { justify-content: center; width: 44px; margin: 0 -10px 0 -4px; padding: 0; }
+.set-link::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12.0 2.5L12.8 2.5L13.6 2.9L14.2 3.7L14.7 4.6L15.3 5.0L15.8 5.4L16.4 5.7L17.1 5.9L18.1 5.9L19.1 6.0L19.8 6.5L20.3 7.2L20.6 8.0L20.7 8.8L20.3 9.8L19.8 10.6L19.7 11.3L19.6 12.0L19.7 12.7L19.8 13.4L20.3 14.2L20.7 15.2L20.6 16.0L20.3 16.8L19.8 17.5L19.1 18.0L18.1 18.1L17.1 18.1L16.4 18.3L15.8 18.6L15.3 19.0L14.7 19.4L14.2 20.3L13.6 21.1L12.8 21.5L12.0 21.5L11.2 21.5L10.4 21.1L9.8 20.3L9.3 19.4L8.7 19.0L8.2 18.6L7.6 18.3L6.9 18.1L5.9 18.1L4.9 18.0L4.2 17.5L3.7 16.8L3.4 16.0L3.3 15.2L3.7 14.2L4.2 13.4L4.3 12.7L4.4 12.0L4.3 11.3L4.2 10.6L3.7 9.8L3.3 8.8L3.4 8.0L3.7 7.2L4.2 6.5L4.9 6.0L5.9 5.9L6.9 5.9L7.6 5.7L8.2 5.4L8.7 5.0L9.3 4.6L9.8 3.7L10.4 2.9L11.2 2.5Z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12.0 2.5L12.8 2.5L13.6 2.9L14.2 3.7L14.7 4.6L15.3 5.0L15.8 5.4L16.4 5.7L17.1 5.9L18.1 5.9L19.1 6.0L19.8 6.5L20.3 7.2L20.6 8.0L20.7 8.8L20.3 9.8L19.8 10.6L19.7 11.3L19.6 12.0L19.7 12.7L19.8 13.4L20.3 14.2L20.7 15.2L20.6 16.0L20.3 16.8L19.8 17.5L19.1 18.0L18.1 18.1L17.1 18.1L16.4 18.3L15.8 18.6L15.3 19.0L14.7 19.4L14.2 20.3L13.6 21.1L12.8 21.5L12.0 21.5L11.2 21.5L10.4 21.1L9.8 20.3L9.3 19.4L8.7 19.0L8.2 18.6L7.6 18.3L6.9 18.1L5.9 18.1L4.9 18.0L4.2 17.5L3.7 16.8L3.4 16.0L3.3 15.2L3.7 14.2L4.2 13.4L4.3 12.7L4.4 12.0L4.3 11.3L4.2 10.6L3.7 9.8L3.3 8.8L3.4 8.0L3.7 7.2L4.2 6.5L4.9 6.0L5.9 5.9L6.9 5.9L7.6 5.7L8.2 5.4L8.7 5.0L9.3 4.6L9.8 3.7L10.4 2.9L11.2 2.5Z'/%3E%3Ccircle cx='12' cy='12' r='2.9'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (max-width: 345px) { .site-head .brand { gap: 6px; font-size: 1.05rem; } .site-nav { gap: 8px; } .site-nav a { font-size: .88rem; } }
+.work .sound-row { grid-column: 1 / -1; color: var(--ink); text-decoration: none; }
+.row-go { display: flex; align-items: center; flex: none; color: var(--sub); font-size: .93rem; font-weight: 500; }
+.row-go::after { content: ""; width: 6px; height: 6px; margin: 0 3px 0 8px; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); }
+.set-card { margin: 14px 18px 0; padding: 16px 18px 6px; border-radius: 20px; background: #fff; }
+.set-card h2 { margin: 0 0 2px; color: var(--sub); font-size: .88rem; font-weight: 600; letter-spacing: 0; }
+.set-card.set-list { padding: 6px 18px; }
+.set-row, .set-list label { display: flex; justify-content: space-between; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 58px; padding: 8px 0; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 500; line-height: 1.4; text-align: left; text-decoration: none; cursor: pointer; }
+.set-row[hidden] { display: none; }
+.set-card h2 + .set-row, .set-card h2 + [hidden] + .set-row, .set-list label:first-of-type { border-top: 0; }
+.set-row small { display: block; color: var(--sub); font-size: .86rem; font-weight: 500; }
+.set-row:disabled { color: var(--sub); cursor: default; }
+div.set-row { cursor: default; }
+.set-test { flex: none; min-width: 92px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--fill); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.set-list input { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; width: 22px; height: 22px; margin: 0; border: 2px solid #7a8290; border-radius: 50%; background: #fff; cursor: pointer; }
+.set-list input:checked { border: 7px solid var(--green); }
+.set-row:focus-visible, .set-test:focus-visible, .set-list input:focus-visible, .sound-row:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.set-msg { margin: 0; color: var(--sub); font-size: .88rem; line-height: 1.5; }
+.set-msg:not(:empty) { padding: 4px 0 10px; }
+.set-tip { margin: 12px 22px 0; color: var(--sub); font-size: .88rem; line-height: 1.55; }
+.set-tip a { color: inherit; }
+.set-row, .set-list label { -webkit-user-select: none; user-select: none; }
