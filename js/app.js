@@ -710,6 +710,27 @@
     if (page && location.hash === "#foodTips" && !tipBox.hidden && (!nav0 || nav0.type === "navigate")) tipBox.scrollIntoView();
   }
 
+  // ───────── 제품별 시간표: 줄마다 시작 버튼 (tr의 data-sec·data-name) ─────────
+  function buildBrands() {
+    var food = findFood(window.START_FOOD);
+    document.querySelectorAll(".brand-time").forEach(function (table) {
+      table.querySelector("thead tr").appendChild(el("th")).setAttribute("aria-label", "타이머");
+      table.querySelectorAll("tr[data-sec]").forEach(function (tr) {
+        var sec = +tr.dataset.sec, name = tr.dataset.name, b = el("button", "brand-go", "시작");
+        b.type = "button";
+        b.setAttribute("aria-label", name + " " + human(sec) + " 타이머 시작");
+        b.addEventListener("click", function () {
+          var base = food.emoji + " " + food.name + " · " + name, title = base, n = 1;
+          while (timers.some(function (t) { return t.title === title; })) title = base + " " + (++n);
+          addTimer(food.id, title, sec, 0, null);
+          b.disabled = true; b.textContent = "켜짐"; // 두 번 눌림 방지
+          setTimeout(function () { b.disabled = false; b.textContent = "시작"; }, 900);
+        });
+        tr.appendChild(el("td")).appendChild(b);
+      });
+    });
+  }
+
   // ───────── 진행 중 타이머 막대 ─────────
   function buildDock() {
     var shade = el("div", "dock-shade"), root = el("section", "dock");
@@ -1200,6 +1221,7 @@
   sync();
   dock = buildDock();
   buildPicker();
+  buildBrands();
   buildInstall();
   // 설정 페이지: 알람 소리 고르기(#soundList), 지금 소리 이름(#soundName), 들어 보기(#soundTest)
   (function () {

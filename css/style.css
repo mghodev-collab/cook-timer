@@ -905,3 +905,11 @@ div.set-row { cursor: default; }
 .set-tip { margin: 12px 22px 0; color: var(--sub); font-size: .88rem; line-height: 1.55; }
 .set-tip a { color: inherit; }
 .set-row, .set-list label { -webkit-user-select: none; user-select: none; }
+
+/* 제품별 시간표: 줄 끝의 시작 버튼 (버튼은 app.js가 넣음) */
+.cards .brand-time td { vertical-align: middle; }
+.cards .brand-time td:first-child, .cards .brand-time td:first-child:nth-last-child(2) { width: auto; white-space: normal; }
+.cards .brand-time td:nth-child(2) { white-space: nowrap; font-weight: 700; }
+.cards .brand-time td:nth-child(3) { width: 64px; padding-right: 0; text-align: right; }
+.brand-go { min-width: 60px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--green-soft); color: var(--green-dark); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.brand-go:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
