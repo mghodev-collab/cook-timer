@@ -56,6 +56,7 @@ window.FOODS = [
     emoji: "🍜",
     name: "라면",
     title: "라면 끓이기",
+    brands: ["내 라면 시간 찾기", "신라면·진라면·불닭 제품별 시간"],
     hint: "물이 끓으면 면과 스프를 넣고 시작을 누르세요.",
     options: [
       { label: "꼬들면", seconds: 210, desc: "기본보다 1분 짧게 · 1봉 · 물 약 550ml" },
@@ -93,6 +94,7 @@ window.FOODS = [
     emoji: "🍝",
     name: "파스타",
     title: "파스타 면 삶기",
+    brands: ["내 파스타 시간 찾기", "바릴라·데체코 제품별 시간"],
     hint: "소금을 넣은 끓는 물에 면을 넣고 시작을 누르세요.",
     options: [
       { label: "스파게티니 · 얇은 면", seconds: 360, desc: "6분 · 건면 100g · 물 1L" },
