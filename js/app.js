@@ -520,7 +520,7 @@
     work.innerHTML =
       '<div class="dial"><svg viewBox="8 5 184 228" aria-hidden="true"><path d="M100 7C53 7 11 79 11 138a89 92 0 0 0 178 0C189 79 147 7 100 7Z"/></svg>' +
       '<div class="dial-text" aria-live="polite"><b id="dialTime"></b><small id="dialSub"></small></div></div>' +
-      '<div><div class="opts" id="opts" role="group" aria-label="종류 선택"></div><div id="mods"></div><a class="mod sound-row" href="' + root + 'settings/"><span>알람 소리<small>안 들리면 설정에서 확인해 보세요</small></span><span class="row-go">설정</span></a>' +
+      '<div><div class="opts" id="opts" role="group" aria-label="종류 선택"></div><div id="mods"></div><a class="mod sound-row" id="brandGo" hidden><span></span><span class="row-go">보기</span></a><a class="mod sound-row" href="' + root + 'settings/"><span>알람 소리<small>안 들리면 설정에서 확인해 보세요</small></span><span class="row-go">설정</span></a>' +
       '<button type="button" class="go" id="go">타이머 시작</button><p class="work-hint" id="workHint"></p></div>';
     // 음식 페이지의 메뉴는 foods.js에서 자동으로 만듦 (허브는 HTML에 있음)
     if (page) FOODS.concat([{ id: CUSTOM_ID, name: "직접 설정" }]).forEach(function (f) {
@@ -659,6 +659,14 @@
       more.href = root + food.id + "/#foodTips";
       tipBox.appendChild(more);
     }
+    // 제품별 시간표가 있는 음식: 표로 바로 가는 줄
+    function drawBrands() {
+      var a = $("#brandGo"), b = food.brands, s = a.firstChild;
+      a.hidden = !b;
+      if (!b) return;
+      a.href = (page ? "" : root + food.id + "/") + "#brands";
+      s.textContent = b[0]; s.appendChild(el("small", null, b[1]));
+    }
     function pick(id) {
       var custom = page === CUSTOM_ID;
       food = custom ? { id: CUSTOM_ID } : findFood(id) || FOODS[0];
@@ -674,7 +682,7 @@
       }
       if (fitPick) fitPick();
       if (custom) return drawCustom();
-      drawOptions(); drawTips();
+      drawBrands(); drawOptions(); drawTips();
     }
 
     if (!page) nav.addEventListener("click", function (e) {
@@ -707,22 +715,23 @@
     pick(page || location.hash.slice(1));
     // 허브의 "모두 보기"로 왔을 때: 팁은 방금 만들어졌으므로 직접 이동 (새로고침·뒤로 가기는 브라우저가 기억한 위치 유지)
     var nav0 = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-    if (page && location.hash === "#foodTips" && !tipBox.hidden && (!nav0 || nav0.type === "navigate")) tipBox.scrollIntoView();
+    var spot = location.hash === "#foodTips" ? !tipBox.hidden && tipBox : location.hash === "#brands" && $("#brands");
+    if (page && spot && (!nav0 || nav0.type === "navigate")) spot.scrollIntoView();
   }
 
-  // ───────── 제품별 시간표: 줄마다 시작 버튼 (tr의 data-sec·data-name) ─────────
+  // ───────── 제품별 시간표: 줄마다 시작 버튼 (tr의 data-sec·data-name, 뜸은 data-rest) ─────────
   function buildBrands() {
     var food = findFood(window.START_FOOD);
     document.querySelectorAll(".brand-time").forEach(function (table) {
       table.querySelector("thead tr").appendChild(el("th")).setAttribute("aria-label", "타이머");
       table.querySelectorAll("tr[data-sec]").forEach(function (tr) {
-        var sec = +tr.dataset.sec, name = tr.dataset.name, b = el("button", "brand-go", "시작");
+        var sec = +tr.dataset.sec, rest = +tr.dataset.rest || 0, name = tr.dataset.name, b = el("button", "brand-go", "시작");
         b.type = "button";
-        b.setAttribute("aria-label", name + " " + human(sec) + " 타이머 시작");
+        b.setAttribute("aria-label", name + " " + human(sec + rest) + " 타이머 시작");
         b.addEventListener("click", function () {
           var base = food.emoji + " " + food.name + " · " + name, title = base, n = 1;
           while (timers.some(function (t) { return t.title === title; })) title = base + " " + (++n);
-          addTimer(food.id, title, sec, 0, null);
+          addTimer(food.id, title, sec + rest, rest, null);
           b.disabled = true; b.textContent = "켜짐"; // 두 번 눌림 방지
           setTimeout(function () { b.disabled = false; b.textContent = "시작"; }, 900);
         });
