@@ -911,3 +911,8 @@ div.set-row { cursor: default; }
 .cards .brand-time td:nth-child(3) { width: 64px; padding-right: 0; text-align: right; }
 .brand-go { min-width: 60px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--green-soft); color: var(--green-dark); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
 .brand-go:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.cards .guide summary small { display: block; margin-top: 2px; color: var(--sub); font-size: .85rem; font-weight: 400; line-height: 1.45; }
+.cards .guide .time-table + h3 + p + details, .cards .guide details + details { border-top: 1px solid var(--line, #dfe2e8); }
+.cards .guide details:has(.brand-time) summary { min-height: 64px; padding: 8px 0; color: var(--ink); font-weight: 700; }
+.cards .brand-time th { white-space: nowrap; }
+.cards .guide details + .basis { margin-top: 14px; }
